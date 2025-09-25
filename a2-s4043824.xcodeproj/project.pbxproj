@@ -157,7 +157,7 @@
 			name = "a2-s4043824";
 			packageProductDependencies = (
 			);
-			productName = "a1-s4043824";
+			productName = "a2-s4043824";
 			productReference = 865A8E982E5CE56A00225043 /* a2-s4043824.app */;
 			productType = "com.apple.product-type.application";
 		};
