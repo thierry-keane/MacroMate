@@ -10,12 +10,18 @@ import SwiftUI
 /// Landing page after user open the app, shows app logo for 2.5 seconds
 struct LandingView: View {
     @State private var isActive = false
+    @EnvironmentObject var authVM: AuthViewModel
+    @EnvironmentObject var familyVM: FamilyViewModel
     
     var body: some View {
         if isActive {
-            // After delay → show FamilyPage
-            FamilyPage()
-                .environmentObject(FamilyViewModel())
+            if authVM.isAuthenticated {
+                FamilyPage()
+                    .environmentObject(familyVM)
+                    environmentObject(authVM)
+            } else{
+                LoginView().environmentObject(authVM)
+            }
         } else {
             VStack {
                 Spacer()

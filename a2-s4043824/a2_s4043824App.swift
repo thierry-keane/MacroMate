@@ -25,6 +25,7 @@ class AppDelegate: NSObject, UIApplicationDelegate {
 @main
 struct a2_s4043824App: App {
     @StateObject var familyVM = FamilyViewModel()
+    @StateObject var authVM = AuthViewModel()
     
     // register app delegate for Firebase setup
     @UIApplicationDelegateAdaptor(AppDelegate.self) var delegate
@@ -34,6 +35,7 @@ struct a2_s4043824App: App {
         WindowGroup {
             LandingView()
                 .environmentObject(familyVM)
+                .environmentObject(authVM)
         }
     }
 }

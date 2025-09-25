@@ -27,7 +27,7 @@ final class AuthViewModel : ObservableObject {
     func signUp() async {
         error = nil
         guard !email.isEmpty, !password.isEmpty else {
-            error = "Email and password cannot be empty"
+            error = "Email and password cannot be empty!"
             return
         }
         
@@ -41,7 +41,7 @@ final class AuthViewModel : ObservableObject {
     func signIn() async {
         error = nil
         guard !email.isEmpty, !password.isEmpty else{
-            error = "Email and password cannot be empty"
+            error = "Email and password cannot be empty!"
             return
         }
         
