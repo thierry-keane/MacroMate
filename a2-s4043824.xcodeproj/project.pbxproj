@@ -12,6 +12,7 @@
 		8678843F2E85A97B00862709 /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = 8678843E2E85A97B00862709 /* FirebaseCore */; };
 		867884412E85A97B00862709 /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = 867884402E85A97B00862709 /* FirebaseFirestore */; };
 		867884572E85AE3D00862709 /* AuthViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 867884562E85AE3900862709 /* AuthViewModel.swift */; };
+		8678845A2E85BE9100862709 /* SignUpView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 867884592E85BE8C00862709 /* SignUpView.swift */; };
 		8695D0572E855C2000A4B825 /* Profile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8695D04E2E855C2000A4B825 /* Profile.swift */; };
 		8695D0582E855C2000A4B825 /* Members_Planner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8695D04D2E855C2000A4B825 /* Members_Planner.swift */; };
 		8695D0592E855C2000A4B825 /* EditMember.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8695D0442E855C2000A4B825 /* EditMember.swift */; };
@@ -38,6 +39,7 @@
 		865A8E982E5CE56A00225043 /* a2-s4043824.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "a2-s4043824.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		867884392E85A63500862709 /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		867884562E85AE3900862709 /* AuthViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthViewModel.swift; sourceTree = "<group>"; };
+		867884592E85BE8C00862709 /* SignUpView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignUpView.swift; sourceTree = "<group>"; };
 		8695D03F2E855C2000A4B825 /* FamilyMember.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FamilyMember.swift; sourceTree = "<group>"; };
 		8695D0402E855C2000A4B825 /* FoodItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoodItem.swift; sourceTree = "<group>"; };
 		8695D0412E855C2000A4B825 /* Meal.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Meal.swift; sourceTree = "<group>"; };
@@ -111,6 +113,7 @@
 		8695D0512E855C2000A4B825 /* View */ = {
 			isa = PBXGroup;
 			children = (
+				867884592E85BE8C00862709 /* SignUpView.swift */,
 				8695D0442E855C2000A4B825 /* EditMember.swift */,
 				8695D0452E855C2000A4B825 /* FamilyPage.swift */,
 				8695D0462E855C2000A4B825 /* Food_Details.swift */,
@@ -245,6 +248,7 @@
 				8695D0622E855C2000A4B825 /* FamilyMember.swift in Sources */,
 				8695D0632E855C2000A4B825 /* Recipe.swift in Sources */,
 				8695D0642E855C2000A4B825 /* a2_s4043824App.swift in Sources */,
+				8678845A2E85BE9100862709 /* SignUpView.swift in Sources */,
 				8695D0652E855C2000A4B825 /* FoodItem.swift in Sources */,
 				8695D0662E855C2000A4B825 /* Members_Food.swift in Sources */,
 				8695D0672E855C2000A4B825 /* MainTabView.swift in Sources */,

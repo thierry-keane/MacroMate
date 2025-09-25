@@ -18,7 +18,6 @@ struct LandingView: View {
             if authVM.isAuthenticated {
                 FamilyPage()
                     .environmentObject(familyVM)
-                    environmentObject(authVM)
             } else{
                 LoginView().environmentObject(authVM)
             }
@@ -57,5 +56,6 @@ struct LandingView: View {
 }
 
 #Preview {
-    LandingView()
+    LandingView().environmentObject(AuthViewModel())
+        .environmentObject(FamilyViewModel())
 }

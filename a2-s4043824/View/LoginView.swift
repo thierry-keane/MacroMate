@@ -77,13 +77,15 @@ struct LoginView: View {
                 Text("Don't have an account?")
                     .foregroundColor(.gray)
                 Button("Sign Up"){
-                    
+                    showSignUp.toggle()
                 }
                 .foregroundColor(.blue)
             }
             .font(.subheadline)
             .padding(.bottom, 20)
-            
+            .sheet(isPresented: $showSignUp){
+                SignUpView().environmentObject(authVM)
+            }
         }
         .padding(.top, 150)
     }
