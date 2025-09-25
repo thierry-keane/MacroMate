@@ -7,6 +7,8 @@
 
 import SwiftUI
 import FirebaseCore
+import FirebaseAuth
+import FirebaseFirestore
 
 class AppDelegate: NSObject, UIApplicationDelegate {
   func application(_ application: UIApplication,
@@ -21,7 +23,7 @@ class AppDelegate: NSObject, UIApplicationDelegate {
 /// Main App
 /// familyVM ``FamilyViewModel`` is passed to handle logic
 @main
-struct a1_s4043824App: App {
+struct a2_s4043824App: App {
     @StateObject var familyVM = FamilyViewModel()
     
     // register app delegate for Firebase setup

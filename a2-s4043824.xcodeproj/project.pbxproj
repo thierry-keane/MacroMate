@@ -11,6 +11,7 @@
 		8678843D2E85A97B00862709 /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = 8678843C2E85A97B00862709 /* FirebaseAuth */; };
 		8678843F2E85A97B00862709 /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = 8678843E2E85A97B00862709 /* FirebaseCore */; };
 		867884412E85A97B00862709 /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = 867884402E85A97B00862709 /* FirebaseFirestore */; };
+		867884572E85AE3D00862709 /* AuthViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 867884562E85AE3900862709 /* AuthViewModel.swift */; };
 		8695D0572E855C2000A4B825 /* Profile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8695D04E2E855C2000A4B825 /* Profile.swift */; };
 		8695D0582E855C2000A4B825 /* Members_Planner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8695D04D2E855C2000A4B825 /* Members_Planner.swift */; };
 		8695D0592E855C2000A4B825 /* EditMember.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8695D0442E855C2000A4B825 /* EditMember.swift */; };
@@ -36,6 +37,7 @@
 /* Begin PBXFileReference section */
 		865A8E982E5CE56A00225043 /* a2-s4043824.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "a2-s4043824.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		867884392E85A63500862709 /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
+		867884562E85AE3900862709 /* AuthViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthViewModel.swift; sourceTree = "<group>"; };
 		8695D03F2E855C2000A4B825 /* FamilyMember.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FamilyMember.swift; sourceTree = "<group>"; };
 		8695D0402E855C2000A4B825 /* FoodItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoodItem.swift; sourceTree = "<group>"; };
 		8695D0412E855C2000A4B825 /* Meal.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Meal.swift; sourceTree = "<group>"; };
@@ -129,6 +131,7 @@
 		8695D0532E855C2000A4B825 /* ViewModel */ = {
 			isa = PBXGroup;
 			children = (
+				867884562E85AE3900862709 /* AuthViewModel.swift */,
 				8695D0522E855C2000A4B825 /* FamilyViewModel.swift */,
 			);
 			path = ViewModel;
@@ -227,6 +230,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				867884572E85AE3D00862709 /* AuthViewModel.swift in Sources */,
 				8695D0572E855C2000A4B825 /* Profile.swift in Sources */,
 				8695D0582E855C2000A4B825 /* Members_Planner.swift in Sources */,
 				8695D0592E855C2000A4B825 /* EditMember.swift in Sources */,
