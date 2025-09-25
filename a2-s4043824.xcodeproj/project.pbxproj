@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		8678843A2E85A63500862709 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 867884392E85A63500862709 /* GoogleService-Info.plist */; };
 		8695D0572E855C2000A4B825 /* Profile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8695D04E2E855C2000A4B825 /* Profile.swift */; };
 		8695D0582E855C2000A4B825 /* Members_Planner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8695D04D2E855C2000A4B825 /* Members_Planner.swift */; };
 		8695D0592E855C2000A4B825 /* EditMember.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8695D0442E855C2000A4B825 /* EditMember.swift */; };
@@ -31,6 +32,7 @@
 
 /* Begin PBXFileReference section */
 		865A8E982E5CE56A00225043 /* a2-s4043824.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "a2-s4043824.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		867884392E85A63500862709 /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		8695D03F2E855C2000A4B825 /* FamilyMember.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FamilyMember.swift; sourceTree = "<group>"; };
 		8695D0402E855C2000A4B825 /* FoodItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoodItem.swift; sourceTree = "<group>"; };
 		8695D0412E855C2000A4B825 /* Meal.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Meal.swift; sourceTree = "<group>"; };
@@ -135,6 +137,7 @@
 				8695D0532E855C2000A4B825 /* ViewModel */,
 				8695D0542E855C2000A4B825 /* a2_s4043824App.swift */,
 				8695D0552E855C2000A4B825 /* Assets.xcassets */,
+				867884392E85A63500862709 /* GoogleService-Info.plist */,
 			);
 			path = "a2-s4043824";
 			sourceTree = "<group>";
@@ -201,6 +204,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				8695D06A2E855C2000A4B825 /* Assets.xcassets in Resources */,
+				8678843A2E85A63500862709 /* GoogleService-Info.plist in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

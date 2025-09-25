@@ -8,3 +8,9 @@
 # Ignore Xcode user data
 xcuserdata/
 *.xcuserstate
+
+# Ignore Firebase config
+GoogleService-Info.plist
+
+# Ignore DS_Store
+.DS_Store
