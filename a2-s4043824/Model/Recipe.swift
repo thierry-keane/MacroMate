@@ -8,12 +8,13 @@
 import Foundation
 
 /// Recipe object to store recipes
-struct Recipe: Identifiable {
-    var id = UUID()
-    var name: String
-    var cuisine: String
-    var category: String
-    var ingredients: [String]
-    var steps: [String]
-    var imageName: String
+struct Recipe: Identifiable, Codable {
+    let idMeal: String?
+    let strMeal: String?
+    let strArea: String?
+    let strCategory: String?
+    let strInstructions: String?
+    let strMealThumb: String?
+    
+    var id: String{ idMeal ?? UUID().uuidString }
 }

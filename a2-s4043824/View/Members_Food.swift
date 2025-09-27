@@ -14,6 +14,7 @@ import SwiftUI
 /// - add food and add meal button
 struct Members_Food: View {
     @EnvironmentObject var familyVM: FamilyViewModel
+    @StateObject private var recipeVM = RecipeViewModel()
     
     @State private var selectedTab = "Food"
     let food_tabs = ["Food", "Recipe", "Meal"]
@@ -34,84 +35,6 @@ struct Members_Food: View {
         FoodItem(foodName: "Avocado", kcal: 160, protein: 2, fat: 15, fibre: 7, carbs: 9)
     ]
     
-    //Dummy Recipe Data
-    let dummyRecipes: [Recipe] = [
-        Recipe(
-            name: "Beef Stroganoff",
-            cuisine: "Russian",
-            category: "Beef",
-            ingredients: ["Beef strips", "Onion", "Mushrooms", "Sour cream", "Butter"],
-            steps: [
-                "Cook beef until browned.",
-                "Add onions and mushrooms, sauté until soft.",
-                "Stir in sour cream, season, and simmer."
-            ],
-            imageName: "beef_stroganoff"
-        ),
-        Recipe(
-            name: "Caesar Salad",
-            cuisine: "Italian",
-            category: "Salad",
-            ingredients: ["Lettuce", "Croutons", "Parmesan cheese", "Caesar dressing"],
-            steps: [
-                "Chop lettuce.",
-                "Add croutons and parmesan.",
-                "Pour dressing and toss well."
-            ],
-            imageName: "caesar_salad"
-        ),
-        Recipe(
-           name: "Grilled Salmon",
-           cuisine: "Japanese",
-           category: "Fish",
-           ingredients: ["Salmon fillet", "Soy sauce", "Garlic", "Lemon", "Olive oil"],
-           steps: [
-               "Marinate salmon in soy, garlic, and lemon.",
-               "Preheat grill and brush with olive oil.",
-               "Grill salmon until cooked through and golden."
-           ],
-           imageName: "grilled_salmon"
-       ),
-       Recipe(
-           name: "Vegetable Stir-Fry",
-           cuisine: "Chinese",
-           category: "Vegetarian",
-           ingredients: ["Broccoli", "Carrots", "Bell peppers", "Soy sauce", "Ginger"],
-           steps: [
-               "Chop vegetables evenly.",
-               "Heat wok and sauté vegetables quickly.",
-               "Add soy sauce and ginger, stir well, and serve."
-           ],
-           imageName: "vegetable_stirfry"
-       ),
-       Recipe(
-           name: "Chicken Curry",
-           cuisine: "Indian",
-           category: "Chicken",
-           ingredients: ["Chicken thighs", "Onion", "Tomatoes", "Curry powder", "Coconut milk"],
-           steps: [
-               "Fry onion until golden.",
-               "Add chicken and brown all sides.",
-               "Stir in tomatoes, curry powder, and coconut milk.",
-               "Simmer until chicken is tender."
-           ],
-           imageName: "chicken_curry"
-       ),
-       Recipe(
-           name: "Avocado Toast",
-           cuisine: "Modern",
-           category: "Snack",
-           ingredients: ["Whole grain bread", "Avocado", "Salt", "Pepper", "Lemon juice"],
-           steps: [
-               "Toast bread slices.",
-               "Mash avocado with lemon juice, salt, and pepper.",
-               "Spread mixture on toast and serve."
-           ],
-           imageName: "avocado_toast"
-       )
-
-    ]
-
     @Binding var member:FamilyMember
     
     
@@ -166,23 +89,38 @@ struct Members_Food: View {
                         ]
 
                         ScrollView {
-                            LazyVGrid(columns: columns, spacing: 16) {
-                                ForEach(
-                                    dummyRecipes.filter { recipe in
-                                    searchText.isEmpty ||
-                                    recipe.name.lowercased().contains(searchText.lowercased()) ||
-                                    recipe.cuisine.lowercased().contains(searchText.lowercased()) ||
-                                    recipe.category.lowercased().contains(searchText.lowercased())
-                                }
-                                ) { recipe in
-                                    NavigationLink(destination: RecipeDetailsView(recipe: recipe)) {
-                                        RecipeCard(recipe: recipe)
-                                            .frame(height: 320)
+                            if recipeVM.isLoading{
+                                ProgressView("Loading recipes...")
+                                    .frame(maxWidth: .infinity, alignment: .center)
+                                    .padding()
+                            } else if let error = recipeVM.errorMessage{
+                                Text(error)
+                                    .foregroundColor(.red)
+                                    .padding()
+                            } else{
+                                LazyVGrid(columns: columns, spacing: 16) {
+                                    ForEach(
+                                        recipeVM.recipes.filter { recipe in
+                                            searchText.isEmpty ||
+                                            (recipe.strMeal?.lowercased().contains(searchText.lowercased()) ?? false) ||
+                                            (recipe.strArea?.lowercased().contains(searchText.lowercased()) ?? false) ||
+                                            (recipe.strCategory?.lowercased().contains(searchText.lowercased()) ?? false)
+                                        }
+                                    ) { recipe in
+                                        NavigationLink(destination: RecipeDetailsView(recipe: recipe)) {
+                                            RecipeCard(recipe: recipe)
+                                                .frame(height: 320)
+                                        }
+                                        .buttonStyle(PlainButtonStyle())
                                     }
-                                    .buttonStyle(PlainButtonStyle())
                                 }
+                                .padding()
                             }
-                            .padding()
+                        }
+                        .task{
+                            if recipeVM.recipes.isEmpty{
+//                                await recipeVM.loadRecipes()
+                            }
                         }
                     } else if selectedTab == "Meal"{
                         VStack(spacing: 16) {
@@ -309,6 +247,6 @@ struct FoodRow: View {
                 fibre: 15,
                 water: 6
         ))
-        )
+    )
     .environmentObject(FamilyViewModel())
 }

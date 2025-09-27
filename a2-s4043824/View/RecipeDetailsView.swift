@@ -22,24 +22,24 @@ struct RecipeDetailsView: View {
                     .fill(Color.gray.opacity(0.3))
                     .frame(height: 200)
                     .overlay(
-                        Image(recipe.imageName)
+                        Image(recipe.strMealThumb ?? "")
                             .resizable()
                             .scaledToFill()
                     )
                     .clipped()
                 
-                Text(recipe.name)
+                Text(recipe.strMeal ?? "")
                     .font(.largeTitle)
                     .bold()
                 
-                Text("Cuisine: \(recipe.cuisine)")
+                Text("Cuisine: \(recipe.strArea ?? "")")
                     .font(.title3)
                 
-                Text("Ingredients: \(recipe.ingredients)")
+                Text("Category: \(recipe.strCategory ?? "")")
                     .font(.body)
                 
-                Text("Step-by-step instructions coming soon…")
-                    .foregroundColor(.gray)
+                Text("Step: \(recipe.strInstructions ?? "")")
+                    .font(.body)
             }
             .padding()
         }
@@ -49,5 +49,6 @@ struct RecipeDetailsView: View {
 
 #Preview{
     RecipeDetailsView(
-        recipe: Recipe(name: "Test Recipe", cuisine: "italian", category: "Asian", ingredients: ["Apple", "Tomato"], steps: ["Cook", "Fry", "serve"], imageName: ""))
+        recipe: Recipe(idMeal: "12", strMeal: "Chinese Food", strArea: "Chinese", strCategory: "Noodles", strInstructions: "Cook, stir, fry", strMealThumb: "")
+        )
 }

@@ -15,21 +15,31 @@ struct RecipeCard: View {
     
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Rectangle()
-                .fill(Color.gray.opacity(0.3))
-                .frame(height: 120)
-                .overlay(
-                    Image(recipe.imageName)
+            AsyncImage(url: URL(string: recipe.strMealThumb ?? "")){ phase in
+                switch phase{
+                case .empty:
+                    Color.gray.opacity(0.3) // placeholder
+                case .success(let image):
+                    image.resizable()
+                        .scaledToFit()
+                case .failure(_):
+                    Image(systemName: "photo")
                         .resizable()
-                        .scaledToFill()
-                )
-                .clipped()
-                .cornerRadius(12)
-            
-            Text(recipe.name)
+                        .scaledToFit()
+                        .foregroundColor(.gray)
+                        .padding()
+                @unknown default:
+                    EmptyView()
+                }
+            }
+            .frame(height: 160)
+            .clipped()
+            .cornerRadius(12)
+                        
+            Text(recipe.strMeal ?? "")
                 .font(.headline)
             
-            Text("\(recipe.cuisine) • ingredients: \(recipe.ingredients)")
+            Text("\(recipe.strArea ?? "Unknown") • ingredients: \(recipe.strCategory ?? "Misc")")
                 .font(.subheadline)
                 .foregroundColor(.gray)
         }
