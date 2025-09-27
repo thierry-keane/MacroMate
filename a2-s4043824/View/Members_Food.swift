@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import SwiftData
 
 /// Displaying list of ``FoodItem``, ``Recipe``, user saved ``Meal``.
 /// ### Overview
@@ -14,13 +15,16 @@ import SwiftUI
 /// - add food and add meal button
 struct Members_Food: View {
     @EnvironmentObject var familyVM: FamilyViewModel
+    @Environment(\.modelContext) private var context
     @StateObject private var recipeVM = RecipeViewModel()
+    
+    @Query private var recipes: [RecipeEntity]
     
     @State private var selectedTab = "Food"
     let food_tabs = ["Food", "Recipe", "Meal"]
     @State private var searchText:String = ""
     
-    //Dummy Food Data
+    // Dummy Food Data
     let allFoods: [FoodItem] = [
         FoodItem(foodName: "Eggs", kcal: 70, protein: 6, fat: 5, fibre: 0, carbs: 1),
         FoodItem(foodName: "Banana", kcal: 105, protein: 1, fat: 0, fibre: 3, carbs: 27),
@@ -35,218 +39,238 @@ struct Members_Food: View {
         FoodItem(foodName: "Avocado", kcal: 160, protein: 2, fat: 15, fibre: 7, carbs: 9)
     ]
     
-    @Binding var member:FamilyMember
-    
+    @Binding var member: FamilyMember
     
     var body: some View {
-        VStack(alignment: .leading, spacing: 10){
-            HStack {
-                    Image(systemName: "magnifyingglass")
-                        .foregroundColor(.gray)
-                    TextField("Search \(selectedTab)...", text: $searchText)
-                        .textFieldStyle(PlainTextFieldStyle())
-                }
-                .padding(10)
-                .background(Color(.systemGray6))
-                .cornerRadius(12)
-                .padding(.horizontal)
+        VStack(alignment: .leading, spacing: 10) {
+            searchBar
+            tabSelector
             
-            
-            HStack{
-                ForEach(food_tabs, id: \.self){tab in
-                    Button(action: {
-                        selectedTab = tab
-                    }){
-                        Text(tab)
-                            .padding()
-                            .frame(maxWidth: .infinity)
-                            .frame(maxHeight: 35)
-                            .foregroundColor(selectedTab == tab ? .white : .black)
-                            .background(selectedTab == tab ? Color.blue : Color.clear)
-                            .cornerRadius(20)
-                    }
-                }
-            }
-            .padding(6)
-            .background(Color.gray.opacity(0.1))
-            .cornerRadius(25)
-            .padding(.horizontal)
-            .frame(maxWidth: .infinity)
-            .padding(.top, 15)
-            
-            ScrollView{
-                VStack(spacing: 16){
-                    if selectedTab == "Food"{
-                        ForEach(allFoods.filter{
-                            searchText.isEmpty ? true : $0.foodName.lowercased().contains(searchText.lowercased())}){
-                                food in
-                                FoodRow(food: food,deleteAction: {})
-                            }
-                    } else if selectedTab == "Recipe"{
-                        let columns = [ // CUSTOM LAYOUT
-                            GridItem(.flexible()),  // First column
-                            GridItem(.flexible())   // Second column
-                        ]
-
-                        ScrollView {
-                            if recipeVM.isLoading{
-                                ProgressView("Loading recipes...")
-                                    .frame(maxWidth: .infinity, alignment: .center)
-                                    .padding()
-                            } else if let error = recipeVM.errorMessage{
-                                Text(error)
-                                    .foregroundColor(.red)
-                                    .padding()
-                            } else{
-                                LazyVGrid(columns: columns, spacing: 16) {
-                                    ForEach(
-                                        recipeVM.recipes.filter { recipe in
-                                            searchText.isEmpty ||
-                                            (recipe.strMeal?.lowercased().contains(searchText.lowercased()) ?? false) ||
-                                            (recipe.strArea?.lowercased().contains(searchText.lowercased()) ?? false) ||
-                                            (recipe.strCategory?.lowercased().contains(searchText.lowercased()) ?? false)
-                                        }
-                                    ) { recipe in
-                                        NavigationLink(destination: RecipeDetailsView(recipe: recipe)) {
-                                            RecipeCard(recipe: recipe)
-                                                .frame(height: 320)
-                                        }
-                                        .buttonStyle(PlainButtonStyle())
-                                    }
-                                }
-                                .padding()
-                            }
-                        }
-                        .task{
-                            if recipeVM.recipes.isEmpty{
-//                                await recipeVM.loadRecipes()
-                            }
-                        }
-                    } else if selectedTab == "Meal"{
-                        VStack(spacing: 16) {
-                            ForEach(member.savedMeals.filter{
-                                searchText.isEmpty ? true:
-                                    ($0.name?.lowercased().contains(searchText.lowercased()) ?? false)
-                            }
-                            ) { meal in
-                                HStack{
-                                    NavigationLink(destination: MealDetailsView(meal: meal, member: $member)) {
-                                        VStack(alignment: .leading, spacing: 8) {
-                                            Text(meal.name ?? meal.mealType.rawValue)
-                                                .font(.headline)
-                                            
-                                            Text(meal.foods.map { $0.foodName }.joined(separator: " + "))
-                                                .font(.subheadline)
-                                                .foregroundColor(.gray)
-                                        }
-                                    }
-                                    .buttonStyle(PlainButtonStyle())
-                                    
-                                    Spacer()
-                                    
-                                    Button(action: {
-                                        familyVM.deleteMeal(for: member, mealId: meal.id)
-                                    }) {
-                                        Image(systemName: "xmark")
-                                            .foregroundColor(.gray)
-                                            .padding(10)
-                                    }
-                                }
-                                .padding()
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .background(Color.white)
-                                .cornerRadius(12)
-                                .shadow(color: Color.black.opacity(0.05), radius: 3, x: 0, y: 1)
-                            }
-                        }
-                        
-                        
-                    }
-                }
-                .padding()
-            }
-            Spacer()
-            
-            
-            if selectedTab == "Meal"{
-                // TODO: Add new meal
-                NavigationLink(destination: Text("Add Meal(to be implemented)")) {
-                    HStack {
-                        Image(systemName: "plus")
-                            .foregroundColor(.white)
-                        Text("Add new Meal")
-                            .font(.headline)
-                            .foregroundColor(.white)
-                    }
-                    .frame(maxWidth: .infinity)
-                    .font(.system(size: 18, weight: .semibold))
+            ScrollView {
+                contentSection
                     .padding()
-                    .background(Color.blue)
-                    .foregroundColor(.white)
-                    .cornerRadius(12)
-                    .padding(5)
-                }
-                .padding(.horizontal)
-                .padding(.vertical, 10)
-                .padding(.bottom, 5)
             }
+            
+            Spacer()
+            addMealButton
         }
     }
 }
 
+// MARK: - Content Sections
+extension Members_Food {
+    @ViewBuilder
+    private var contentSection: some View {
+        switch selectedTab {
+        case "Food":
+            foodSection
+        case "Recipe":
+            recipeSection
+        case "Meal":
+            mealSection
+        default:
+            EmptyView()
+        }
+    }
+    
+    private var searchBar: some View {
+        HStack {
+            Image(systemName: "magnifyingglass")
+                .foregroundColor(.gray)
+            TextField("Search \(selectedTab)...", text: $searchText)
+                .textFieldStyle(PlainTextFieldStyle())
+        }
+        .padding(10)
+        .background(Color(.systemGray6))
+        .cornerRadius(12)
+        .padding(.horizontal)
+    }
+    
+    private var tabSelector: some View {
+        HStack {
+            ForEach(food_tabs, id: \.self) { tab in
+                Button(action: { selectedTab = tab }) {
+                    Text(tab)
+                        .padding()
+                        .frame(maxWidth: .infinity)
+                        .frame(maxHeight: 35)
+                        .foregroundColor(selectedTab == tab ? .white : .black)
+                        .background(selectedTab == tab ? Color.blue : Color.clear)
+                        .cornerRadius(20)
+                }
+            }
+        }
+        .padding(6)
+        .background(Color.gray.opacity(0.1))
+        .cornerRadius(25)
+        .padding(.horizontal)
+        .frame(maxWidth: .infinity)
+        .padding(.top, 15)
+    }
+    
+    // MARK: - Sections
+    private var foodSection: some View {
+        ForEach(allFoods.filter {
+            searchText.isEmpty ? true : $0.foodName.lowercased().contains(searchText.lowercased())
+        }) { food in
+            FoodRow(food: food, deleteAction: {})
+        }
+    }
+    
+    @ViewBuilder
+    private var recipeSection: some View {
+        let columns = [GridItem(.flexible()), GridItem(.flexible())]
+        
+        VStack {
+            if recipeVM.isLoading {
+                ProgressView("Loading recipes...")
+                    .frame(maxWidth: .infinity, alignment: .center)
+                    .padding()
+            } else if let error = recipeVM.errorMessage {
+                Text(error)
+                    .foregroundColor(.red)
+                    .padding()
+            } else {
+                LazyVGrid(columns: columns, spacing: 16) {
+                    ForEach(recipes.filter { recipe in
+                        searchText.isEmpty ||
+                        (recipe.strMeal?.lowercased().contains(searchText.lowercased()) ?? false) ||
+                        (recipe.strArea?.lowercased().contains(searchText.lowercased()) ?? false) ||
+                        (recipe.strCategory?.lowercased().contains(searchText.lowercased()) ?? false)
+                    }) { recipe in
+                        NavigationLink(destination: RecipeDetailsView(recipe: recipe)) {
+                            RecipeCard(recipe: recipe)
+                                .frame(height: 320)
+                        }
+                        .buttonStyle(PlainButtonStyle())
+                    }
+                }
+                .padding()
+            }
+        }
+        .task {
+            if recipes.isEmpty {
+                await recipeVM.loadRecipes(context: context)
+            }
+        }
+    }
+    
+    private var mealSection: some View {
+        VStack(spacing: 16) {
+            ForEach(member.savedMeals.filter {
+                searchText.isEmpty ? true :
+                ($0.name?.lowercased().contains(searchText.lowercased()) ?? false)
+            }) { meal in
+                HStack {
+                    NavigationLink(destination: MealDetailsView(meal: meal, member: $member)) {
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text(meal.name ?? meal.mealType.rawValue)
+                                .font(.headline)
+                            
+                            Text(meal.foods.map { $0.foodName }.joined(separator: " + "))
+                                .font(.subheadline)
+                                .foregroundColor(.gray)
+                        }
+                    }
+                    .buttonStyle(PlainButtonStyle())
+                    
+                    Spacer()
+                    
+                    Button(action: {
+                        familyVM.deleteMeal(for: member, mealId: meal.id)
+                    }) {
+                        Image(systemName: "xmark")
+                            .foregroundColor(.gray)
+                            .padding(10)
+                    }
+                }
+                .padding()
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Color.white)
+                .cornerRadius(12)
+                .shadow(color: Color.black.opacity(0.05), radius: 3, x: 0, y: 1)
+            }
+        }
+    }
+    
+    @ViewBuilder
+    private var addMealButton: some View {
+        if selectedTab == "Meal" {
+            NavigationLink(destination: Text("Add Meal(to be implemented)")) {
+                HStack {
+                    Image(systemName: "plus")
+                        .foregroundColor(.white)
+                    Text("Add new Meal")
+                        .font(.headline)
+                        .foregroundColor(.white)
+                }
+                .frame(maxWidth: .infinity)
+                .font(.system(size: 18, weight: .semibold))
+                .padding()
+                .background(Color.blue)
+                .cornerRadius(12)
+                .padding(5)
+            }
+            .padding(.horizontal)
+            .padding(.vertical, 10)
+            .padding(.bottom, 5)
+        }
+    }
+}
+
+// MARK: - Row View
 struct FoodRow: View {
     var food: FoodItem
     var deleteAction: () -> Void
     
     var body: some View {
         NavigationLink(destination: Food_Details(food: food)) {
-                HStack {
-                    Circle()
-                        .fill(Color.purple.opacity(0.2))
-                        .frame(width: 50, height: 50)
-                        .overlay(
-                            Text(String(food.foodName.prefix(1)))
-                                .font(.headline)
-                                .foregroundColor(.purple)
-                        )
-                    
-                    VStack(alignment: .leading, spacing: 5) {
-                        Text(food.foodName)
+            HStack {
+                Circle()
+                    .fill(Color.purple.opacity(0.2))
+                    .frame(width: 50, height: 50)
+                    .overlay(
+                        Text(String(food.foodName.prefix(1)))
                             .font(.headline)
-                            .foregroundColor(.black)
-                        Text("\(Int(food.kcal)) calories")
-                            .font(.subheadline)
-                            .foregroundColor(.gray)
-                    }
-                    Spacer()
+                            .foregroundColor(.purple)
+                    )
+                
+                VStack(alignment: .leading, spacing: 5) {
+                    Text(food.foodName)
+                        .font(.headline)
+                        .foregroundColor(.black)
+                    Text("\(Int(food.kcal)) calories")
+                        .font(.subheadline)
+                        .foregroundColor(.gray)
                 }
+                Spacer()
             }
-            .padding(.vertical, 8)
-            .padding(.horizontal)
-            .background(Color.white)
-            .cornerRadius(12)
-            .shadow(color: Color.black.opacity(0.2), radius: 3, x: 0, y: 1)
-        
-            
+        }
+        .padding(.vertical, 8)
+        .padding(.horizontal)
+        .background(Color.white)
+        .cornerRadius(12)
+        .shadow(color: Color.black.opacity(0.2), radius: 3, x: 0, y: 1)
     }
 }
 
 #Preview {
     Members_Food(
         member: .constant(FamilyMember(
-                firstName: "John",
-                lastName: "Doe",
-                height: 180,
-                weight: 75,
-                gender: .Male,
-                birthDate: Date(),
-                dailyCalories: 800,
-                protein: 70,
-                carbs: 110,
-                fat: 40,
-                fibre: 15,
-                water: 6
+            firstName: "John",
+            lastName: "Doe",
+            height: 180,
+            weight: 75,
+            gender: .Male,
+            birthDate: Date(),
+            dailyCalories: 800,
+            protein: 70,
+            carbs: 110,
+            fat: 40,
+            fibre: 15,
+            water: 6
         ))
     )
     .environmentObject(FamilyViewModel())
+    .modelContainer(for: [RecipeEntity.self])
 }

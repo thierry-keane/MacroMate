@@ -13,7 +13,7 @@ import SwiftUI
 /// - Ingredients
 /// - Steps & Directions
 struct RecipeDetailsView: View {
-    let recipe: Recipe
+    let recipe: RecipeEntity
     
     var body: some View {
         ScrollView {
@@ -49,6 +49,6 @@ struct RecipeDetailsView: View {
 
 #Preview{
     RecipeDetailsView(
-        recipe: Recipe(idMeal: "12", strMeal: "Chinese Food", strArea: "Chinese", strCategory: "Noodles", strInstructions: "Cook, stir, fry", strMealThumb: "")
+        recipe: RecipeEntity(idMeal: "12", strMeal: "Chinese Food", strArea: "Chinese", strCategory: "Noodles", strInstructions: "Cook, stir, fry", strMealThumb: "")
         )
 }

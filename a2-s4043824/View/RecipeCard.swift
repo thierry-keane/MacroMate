@@ -11,7 +11,7 @@ import SwiftUI
 /// Each ``recipe`` card in ``Members_Food``
 /// Each ``recipe`` also have it's own ``RecipeDetailsView``
 struct RecipeCard: View {
-    var recipe: Recipe
+    var recipe: RecipeEntity
     
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
