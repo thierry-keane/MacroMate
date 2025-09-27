@@ -7,10 +7,21 @@
 
 import SwiftUI
 
+/// View for signing up page, uses ``AuthViewModel`` to authenticate sign up.
+/// ### Overview
+/// - Email field
+/// - Password field
+/// - Password confirmation field
+/// - Error message "Only displayed when error occured'
+/// - Sign up button
 struct SignUpView: View{
     @EnvironmentObject var authVM: AuthViewModel
     @Environment(\.dismiss) var dismiss
+    
+    /// variable to check if confimation password and password match
     @State private var confirmPasword: String = ""
+    
+    /// bool var  to show succes alert
     @State private var showSuccess: Bool = false
     
     var body: some View{

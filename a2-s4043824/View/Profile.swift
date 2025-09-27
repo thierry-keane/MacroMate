@@ -15,8 +15,9 @@ import SwiftUI
 /// - Logout button
 struct Profile : View {
     
-    let dummyName: String = "Thomas Shelby"
-    let dummyEmail: String = "tom.shelby@GarissonLtd.com"
+    @State private var showLogoutConfirm = false
+    
+    @EnvironmentObject var authVM: AuthViewModel
     
     var body: some View {
         VStack(alignment: .center ,spacing: 30){
@@ -27,16 +28,14 @@ struct Profile : View {
                     .fill(Color.purple.opacity(0.2))
                     .frame(width: 100, height: 100)
                     .overlay(
-                        Text(String(dummyName.prefix(1)))
+                        Text(String(authVM.email.prefix(1)))
                             .font(.headline)
                             .foregroundColor(.purple)
                     )
                 VStack(alignment: .leading, spacing: 4){
-                    Text(dummyName)
-                        .font(.title)
-                        .foregroundColor(.black)
-                    Text(dummyEmail)
-                        .font(.subheadline)
+                    
+                    Text(authVM.email)
+                        .font(.headline)
                     
                 }
                 Spacer()
@@ -66,13 +65,22 @@ struct Profile : View {
                 
                 Divider()
                 
-                NavigationLink(destination: Text("Logout confirmation Page (to be implemented)")
-                    .navigationTitle("Log out")){
-                    Text("Log Out")
+                Button{
+                    showLogoutConfirm = true
+                }label: {Text("Log Out")
                         .font(.system(size: 23))
                         .foregroundColor(.black)
                 }
                 .padding(4)
+                
+                .alert("Are you sure you want to log out?", isPresented: $showLogoutConfirm){
+                    Button("Cancel", role: .cancel){}
+                    Button("Log Out"){
+                        Task{
+                            await authVM.signOut()
+                        }
+                    }
+                }
             }
             .padding()
             .background(Color.white)
@@ -88,4 +96,5 @@ struct Profile : View {
 
 #Preview {
     Profile()
+        .environmentObject(AuthViewModel())
 }

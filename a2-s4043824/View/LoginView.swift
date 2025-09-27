@@ -7,8 +7,15 @@
 
 import SwiftUI
 
+/// View for login, uses ``AuthViewModel`` to authenticate login.
+/// ### Overview
+/// - Email Field
+/// - Password Field
+/// - Error message "Only displayed when error occured'
+/// - Sign in button
 struct LoginView: View {
     @EnvironmentObject var authVM: AuthViewModel
+    
     @State private var showSignUp = false
     
     var body: some View {

@@ -8,6 +8,9 @@
 import Foundation
 import FirebaseAuth
 
+
+/// View Model to handle login, sign in and sign out
+/// Used in ``SignUpView``, ``LoginView``, & ``Profile``
 @MainActor
 final class AuthViewModel : ObservableObject {
     @Published var email: String = ""
@@ -24,6 +27,7 @@ final class AuthViewModel : ObservableObject {
             self?.isAuthenticated = (user != nil)}
     }
     
+    /// Handles sign up request
     func signUp() async {
         error = nil
         guard !email.isEmpty, !password.isEmpty else {
@@ -38,6 +42,7 @@ final class AuthViewModel : ObservableObject {
         }
     }
     
+    /// Handles sign in request
     func signIn() async {
         error = nil
         guard !email.isEmpty, !password.isEmpty else{
@@ -52,6 +57,7 @@ final class AuthViewModel : ObservableObject {
         }
     }
     
+    /// Handles sign out request
     func signOut() async {
         do {
             try Auth.auth().signOut()
