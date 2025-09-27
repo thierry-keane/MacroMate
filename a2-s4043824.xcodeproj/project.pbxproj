@@ -35,6 +35,7 @@
 		8695D06A2E855C2000A4B825 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 8695D0552E855C2000A4B825 /* Assets.xcassets */; };
 		86DB38502E87FCF800756259 /* RecipeResponse.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86DB384F2E87FCEC00756259 /* RecipeResponse.swift */; };
 		86DB38542E87FE6900756259 /* RecipeViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86DB38532E87FE6000756259 /* RecipeViewModel.swift */; };
+		86DB38562E8859F900756259 /* RecipeEntity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86DB38552E8859F500756259 /* RecipeEntity.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -64,6 +65,7 @@
 		8695D0552E855C2000A4B825 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		86DB384F2E87FCEC00756259 /* RecipeResponse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeResponse.swift; sourceTree = "<group>"; };
 		86DB38532E87FE6000756259 /* RecipeViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeViewModel.swift; sourceTree = "<group>"; };
+		86DB38552E8859F500756259 /* RecipeEntity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeEntity.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -107,6 +109,7 @@
 		8695D0432E855C2000A4B825 /* Model */ = {
 			isa = PBXGroup;
 			children = (
+				86DB38552E8859F500756259 /* RecipeEntity.swift */,
 				86DB384F2E87FCEC00756259 /* RecipeResponse.swift */,
 				8695D03F2E855C2000A4B825 /* FamilyMember.swift */,
 				8695D0402E855C2000A4B825 /* FoodItem.swift */,
@@ -251,6 +254,7 @@
 				86DB38502E87FCF800756259 /* RecipeResponse.swift in Sources */,
 				8695D05A2E855C2000A4B825 /* FamilyViewModel.swift in Sources */,
 				8695D05B2E855C2000A4B825 /* LoginView.swift in Sources */,
+				86DB38562E8859F900756259 /* RecipeEntity.swift in Sources */,
 				8695D05C2E855C2000A4B825 /* Members_Home.swift in Sources */,
 				8695D05D2E855C2000A4B825 /* MealDetailsView.swift in Sources */,
 				8695D05E2E855C2000A4B825 /* Food_Details.swift in Sources */,

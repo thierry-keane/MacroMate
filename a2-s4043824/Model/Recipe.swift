@@ -7,7 +7,7 @@
 
 import Foundation
 
-/// Recipe object to store recipes
+/// Recipe object to store recipes, the field here match what the API returned.
 struct Recipe: Identifiable, Codable {
     let idMeal: String?
     let strMeal: String?
