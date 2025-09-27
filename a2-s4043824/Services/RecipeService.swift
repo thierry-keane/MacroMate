@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import SwiftData
 
 class RecipeService {
     static let shared = RecipeService()
@@ -27,6 +28,19 @@ class RecipeService {
             }
         }
         return allRecipes
+    }
+    
+    func saveRecipesToSwiftData(_ recipes: [Recipe], context: ModelContext) {
+        do {
+            try context.delete(model: RecipeEntity.self) // clear old
+            for recipe in recipes {
+                let entity = RecipeEntity(from: recipe)
+                context.insert(entity)
+            }
+            try context.save()
+        } catch {
+            print("Failed to save recipes: \(error)")
+        }
     }
 }
 

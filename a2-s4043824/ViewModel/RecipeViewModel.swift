@@ -6,18 +6,20 @@
 //
 
 import Foundation
+import SwiftData
 
 @MainActor
 class RecipeViewModel: ObservableObject {
-    @Published var recipes: [Recipe] = []
     @Published var isLoading = false
-    @Published var errorMessage: String? = nil
+    @Published var errorMessage: String?
     
-    func loadRecipes() async {
+    func loadRecipes(context: ModelContext) async {
         isLoading = true
         do {
-            let result = try await RecipeService.shared.fetchBatchRecipes(limit: 100)
-            recipes = result
+            let apiRecipes = try await RecipeService.shared.fetchBatchRecipes(limit: 100)
+                
+            RecipeService.shared.saveRecipesToSwiftData(apiRecipes, context: context)
+           
         } catch {
             errorMessage = "Failed to load recipes: \(error.localizedDescription)"
         }

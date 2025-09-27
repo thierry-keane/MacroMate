@@ -9,6 +9,7 @@ import SwiftUI
 import FirebaseCore
 import FirebaseAuth
 import FirebaseFirestore
+import SwiftData
 
 /// Function provided from firebase
 class AppDelegate: NSObject, UIApplicationDelegate {
@@ -38,5 +39,6 @@ struct a2_s4043824App: App {
                 .environmentObject(familyVM)
                 .environmentObject(authVM)
         }
+        .modelContainer(for: [RecipeEntity.self])
     }
 }
