@@ -11,6 +11,7 @@ import SwiftUI
 /// Contains 5 tabs; ``Members_Home``, ``Members_Planner``,  ``Members_Food`` & ``Profile``
 struct MainTabView: View {
     @Environment(\.dismiss) var dismiss
+    @EnvironmentObject var familyVM: FamilyViewModel
     @Binding var member: FamilyMember
     
     @State var selectedTab = 0
@@ -23,7 +24,7 @@ struct MainTabView: View {
                 }
                 .tag(0)
             
-            Members_Planner(member: $member)
+            Members_Planner(member: $member, meals: familyVM.getMeals(for: member.id ?? ""))
                 .tabItem {
                     Image(systemName: "calendar")
                     Text("Planner")
@@ -75,18 +76,13 @@ struct MainTabView: View {
 #Preview {
     MainTabView(
         member: .constant(FamilyMember(
+                accountId: "123",
                 firstName: "John",
                 lastName: "Doe",
                 height: 180,
                 weight: 75,
                 gender: .Male,
-                birthDate: Date(),
-                dailyCalories: 800,
-                protein: 70,
-                carbs: 110,
-                fat: 40,
-                fibre: 15,
-                water: 6
+                birthDate: Date()
         ))
         )
     .environmentObject(FamilyViewModel())

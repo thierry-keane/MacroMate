@@ -17,6 +17,8 @@ import SwiftUI
 /// - Depends on: `FamilyViewModel`, `MainTabView`, `EditMember`
 struct FamilyPage: View {
     @EnvironmentObject var familyVM: FamilyViewModel
+    @EnvironmentObject var authVM: AuthViewModel
+    
     var body: some View {
         NavigationStack {
             VStack {
@@ -119,6 +121,11 @@ struct FamilyPage: View {
                 .padding(.horizontal)
                 
             }
+            .task {
+                if let accountId = authVM.userId {
+                    await familyVM.loadMembers(for: accountId)
+                }
+            }
         }
     }
 }
@@ -127,5 +134,6 @@ struct FamilyPage: View {
 #Preview {
     FamilyPage()
         .environmentObject(FamilyViewModel())
+        .environmentObject(AuthViewModel())
 }
 

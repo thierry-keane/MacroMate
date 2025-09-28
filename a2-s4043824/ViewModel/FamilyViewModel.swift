@@ -5,201 +5,136 @@
 //  Created by Thierry Keane on 27/8/2025.
 //
 import SwiftUI
+import FirebaseFirestore
 
 /// Handles most of the app logic &
 /// Stores FamilyMember array "members"
+@MainActor
 class FamilyViewModel: ObservableObject { // adding members logic
-    @Published var members: [FamilyMember] = [ // dummy Data
-        .init(firstName: "Arthur",
-              lastName: "Shelby",
-              height: 164,
-              weight: 68,
-              gender: .Male,
-              birthDate: Calendar.current.date(from: DateComponents(year: 2005, month: 11, day: 5))!,
-              dailyCalories: 1200,
-              protein: 60,
-              carbs: 80,
-              fat: 30,
-              fibre: 30,
-              water: 3,
-              calorieTarget: 1800,
-              proteinTarget: 80,
-              carbsTarget: 90,
-              fatTarget: 60,
-              fibreTarget: 40
-              ),
-        .init(firstName: "Ada",
-              lastName: "Shelby",
-              height: 162,
-              weight: 50,
-              gender: .Female,
-              birthDate: Calendar.current.date(from: DateComponents(year: 2007, month: 10, day: 14))!,
-              dailyCalories: 800,
-              protein: 23,
-              carbs: 15,
-              fat: 30,
-              fibre: 40,
-              water: 7,
-              calorieTarget: 1500,
-              proteinTarget: 80,
-              carbsTarget: 70,
-              fatTarget: 50,
-              fibreTarget: 40
-              ),
-        .init(firstName: "John",
-              lastName: "Shelby",
-              height: 172,
-              weight: 62,
-              gender: .Male,
-              birthDate: Calendar.current.date(from: DateComponents(year: 2001, month: 5, day: 40))!,
-              dailyCalories: 1600,
-              protein: 60,
-              carbs: 90,
-              fat: 30,
-              fibre: 30,
-              water: 3,
-              calorieTarget: 1800,
-              proteinTarget: 80,
-              carbsTarget: 90,
-              fatTarget: 60,
-              fibreTarget: 40
-              ),
-        .init(firstName: "Elizabeth",
-              lastName: "Shelby",
-              height: 158,
-              weight: 48,
-              gender: .Female,
-              birthDate: Calendar.current.date(from: DateComponents(year: 1990, month: 1, day: 28))!,
-              dailyCalories: 900,
-              protein: 60,
-              carbs: 80,
-              fat: 30,
-              fibre: 30,
-              water: 6,
-              calorieTarget: 1400,
-              proteinTarget: 80,
-              carbsTarget: 90,
-              fatTarget: 60,
-              fibreTarget: 40
-              )
-    ]
+    @Published var members: [FamilyMember] = []
+    @Published var allMeals: [Meal] = []
+    @Published var waterIntake: [String: Int] = [:]
+    @Published var errorMessage:String? = nil
+    @Published var isLoading:Bool = false
     
-    /// Add new ``FamilyMember`` into members array
-    /// - Parameters:
-    ///   - firstName: New Member First name
-    ///   - lastName: New Member Last name
-    ///   - height: New Member Height
-    ///   - weight: New Member Weight
-    ///   - gender: New Member Gender
-    ///   - birthDate:New Member birth date
-    func addMember(firstName: String, lastName: String, height: Int, weight: Int, gender: Gender, birthDate: Date){
-        let newMember = FamilyMember(
-            firstName: firstName,
-            lastName: lastName,
-            height: height,
-            weight: weight,
-            gender: gender,
-            birthDate: birthDate
-        )
+    private let db = Firestore.firestore()
+    
+    // TODO: Later, load meals from Firestore into allMeals
+    
+    func loadMembers(for accountId: String) async{
+        self.isLoading = true
+        self.errorMessage = nil
+        
+        do{
+            let snapShot = try await db.collection("familyMembers")
+            .whereField("accountId", isEqualTo: accountId)
+            .getDocuments()
             
-        members.append(newMember)
+            let loaded = try snapShot.documents.compactMap{
+                try $0.data(as: FamilyMember.self)
+            }
+
+            self.members = loaded
+            self.isLoading = false
+            
+        } catch{
+            self.errorMessage = "Failed to load members: \(error.localizedDescription)"
+            self.isLoading = false
+        }
     }
+    
+    
+    /// Add new ``FamilyMember`` to ``members``
+    /// - Parameter member: the member obj to be added
+    func addMember(_ member: FamilyMember) async {
+        self.errorMessage = nil
+        
+        do {
+            let docRef = try await db.collection("familyMembers").addDocument(from: member)
+            var savedMember = member
+            savedMember.id = docRef.documentID
+
+            self.members.append(savedMember)
+            
+        } catch {
+            self.errorMessage = "Failed to update member: \(error.localizedDescription)"
+        }
+    }
+    
     
     /// Handles Member details update.
     /// - Parameters:
     ///   - member: takes in FamilyMember obj to check which member to updates.
-    ///   - firstName:
-    ///   - lastName:
-    ///   - height:
-    ///   - weight:
-    ///   - gender:
-    ///   - birthDate:
-    func updateMember(_ member: FamilyMember, firstName: String, lastName: String, height: Int, weight: Int, gender: Gender, birthDate: Date) {
-        if let index = members.firstIndex(where: { $0.id == member.id }) {
-            members[index].firstName = firstName
-            members[index].lastName = lastName
-            members[index].height = height
-            members[index].weight = weight
-            members[index].gender = gender
-            members[index].birthDate = birthDate
+    // Update an existing member
+    func updateMember(_ member: FamilyMember) async {
+        guard let id = member.id else { return }  // Firestore doc ID
+        self.errorMessage = nil
+        do {
+            try await db.collection("familyMembers").document(id).setData(from: member)
+            if let index = self.members.firstIndex(where: { $0.id == id }) {
+                self.members[index] = member
+            }
+        } catch {
+            self.errorMessage = "Failed to update member: \(error.localizedDescription)"
         }
     }
     
     /// Handles member deletion
     /// - Parameter member:
-    func deleteMember(_ member: FamilyMember) {
-        members.removeAll { $0.id == member.id }
+    func deleteMember(_ member: FamilyMember) async {
+        guard let id = member.id else { return }
+        self.errorMessage = nil
+        do {
+            try await db.collection("familyMembers").document(id).delete()
+            self.members.removeAll { $0.id == id }
+        } catch {
+            self.errorMessage = " Failed to delete member: \(error.localizedDescription)"
+        }
     }
     
+    func deleteMeal(_ meal: Meal) {
+        allMeals.removeAll { $0.id == meal.id }
+        // TODO: also delete from Firestore
+    }
     
-    /// Handles adding water log to specific member
-    /// - Parameter member:
-    func incrementWater(for member: FamilyMember) {
-        if let index = members.firstIndex(where: { $0.id == member.id }) {
-            if members[index].water < 10 {
-                members[index].water += 1
+    func weeklyCalories(for memberId: String) -> [Int] {
+        let calendar = Calendar.current
+        var result: [Int] = []
+
+        for i in 0..<7 {
+            if let date = calendar.date(byAdding: .day, value: -i, to: Date()) {
+                let dayMeals = allMeals.filter {
+                    $0.memberId == memberId &&
+                    calendar.isDate($0.date ?? Date(), inSameDayAs: date)
+                }
+                let total = dayMeals.reduce(0) { $0 + $1.totalCalories }
+                result.insert(total, at: 0) // keep chronological order
             }
         }
+        return result
     }
     
-    
-    //TODO: Define what this function do
-    /// <#Description#>
-    /// - Parameters:
-    ///   - member: <#member description#>
-    ///   - foodId: <#foodId description#>
-    func deleteFood(for member: FamilyMember?, foodId: UUID) {
-        guard let member = member else { return }
-        if let index = members.firstIndex(where: { $0.id == member.id }) {
-            members[index].testFood.removeAll { $0.id == foodId }
-        }
-    }
-    
-    
-    /// Delete meal from specific member
-    /// - Parameters:
-    ///   - member: which member
-    ///   - mealId: which meals
-    func deleteMeal(for member: FamilyMember, mealId: UUID) {
-        if let index = members.firstIndex(where: { $0.id == member.id }) {
-            members[index].savedMeals.removeAll { $0.id == mealId }
-            }
-        }
-    }
+    // Increment water
+       func incrementWater(for member: FamilyMember) {
+           guard let id = member.id else { return }
+           waterIntake[id, default: 0] += 1
+           if waterIntake[id]! > 10 {   // cap at 10
+               waterIntake[id] = 10
+           }
+       }
+
+       // Reset water (e.g., at midnight if you want)
+       func resetWater(for member: FamilyMember) {
+           guard let id = member.id else { return }
+           waterIntake[id] = 0
+       }
+}
 
 extension FamilyViewModel {
-    func incrementCalories(for member: FamilyMember, by amount: Int) {
-        if let index = members.firstIndex(where: { $0.id == member.id }) {
-            members[index].dailyCalories = min(members[index].dailyCalories + amount,
-                                               members[index].calorieTarget)
-        }
-    }
-
-    func incrementProtein(for member: FamilyMember, by grams: Int) {
-        if let index = members.firstIndex(where: { $0.id == member.id }) {
-            members[index].protein = min(members[index].protein + grams,
-                                         members[index].proteinTarget)
-        }
-    }
-
-    func incrementCarbs(for member: FamilyMember, by grams: Int) {
-        if let index = members.firstIndex(where: { $0.id == member.id }) {
-            members[index].carbs = min(members[index].carbs + grams,
-                                       members[index].carbsTarget)
-        }
-    }
-
-    func incrementFat(for member: FamilyMember, by grams: Int) {
-        if let index = members.firstIndex(where: { $0.id == member.id }) {
-            members[index].fat = min(members[index].fat + grams,
-                                     members[index].fatTarget)
-        }
-    }
-
-    func incrementFibre(for member: FamilyMember, by grams: Int) {
-        if let index = members.firstIndex(where: { $0.id == member.id }) {
-            members[index].fibre = min(members[index].fibre + grams,
-                                       members[index].fibreTarget)
-        }
+    func getMeals(for memberId: String) -> [Meal] {
+        // Later: fetch from Firestore
+        return allMeals.filter { $0.memberId == memberId }
     }
 }
+    
+

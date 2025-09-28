@@ -22,6 +22,7 @@ struct Members_Planner: View {
         return (0..<21).compactMap { calendar.date(byAdding: .day, value: $0, to: today) }
     }()
     @Binding var member: FamilyMember
+    @State var meals: [Meal]
 
     var body: some View {
         
@@ -80,7 +81,7 @@ struct Members_Planner: View {
     
     // Each meal view
     func mealSection(for type: MealType) -> some View {
-       let meal = member.meals.first { $0.mealType == type } //Find correct meal by type
+       let meal = meals.first { $0.mealType == type && $0.memberId == member.id } //Find correct meal by type
        
        return VStack(alignment: .leading) {
            HStack {
@@ -176,19 +177,24 @@ struct Members_Planner: View {
 #Preview {
     Members_Planner(
         member: .constant(FamilyMember(
+            accountId: "123",
                 firstName: "John",
                 lastName: "Doe",
                 height: 180,
                 weight: 75,
                 gender: .Male,
-                birthDate: Date(),
-                dailyCalories: 800,
-                protein: 70,
-                carbs: 110,
-                fat: 40,
-                fibre: 15,
-                water: 6
-        ))
+                birthDate: Date()
+        )),
+        meals: [
+            Meal(memberId: "123", name: "Breakfast", mealType: .breakfast, foods: [
+                FoodItem(foodName: "Oats", kcal: 250, protein: 8, fat: 4, fibre: 5, carbs: 45),
+                FoodItem(foodName: "Banana", kcal: 100, protein: 1, fat: 0, fibre: 3, carbs: 27)
+            ]),
+            Meal(memberId: "123", name: "Lunch", mealType: .lunch, foods: [
+                FoodItem(foodName: "Chicken Breast", kcal: 165, protein: 31, fat: 4, fibre: 0, carbs: 0),
+                FoodItem(foodName: "Rice", kcal: 206, protein: 4, fat: 0, fibre: 1, carbs: 45)
+            ])
+        ]
         )
     .environmentObject(FamilyViewModel())
 }

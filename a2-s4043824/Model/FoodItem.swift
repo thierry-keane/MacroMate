@@ -8,7 +8,7 @@
 import Foundation
 
 /// Food item object for each food
-struct FoodItem: Identifiable{
+struct FoodItem: Identifiable, Codable{
     var id = UUID()
     var foodName: String
     var kcal: Int

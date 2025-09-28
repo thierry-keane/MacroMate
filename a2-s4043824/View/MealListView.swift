@@ -10,6 +10,7 @@ import SwiftUI
 struct MealListView: View {
     @EnvironmentObject var familyVM: FamilyViewModel
     @Binding var member: FamilyMember
+    var meals: [Meal]
     var searchText: String
     
     var body: some View {
@@ -31,7 +32,7 @@ struct MealListView: View {
                     Spacer()
                     
                     Button(action: {
-                        familyVM.deleteMeal(for: member, mealId: meal.id)
+                        familyVM.deleteMeal(meal)
                     }) {
                         Image(systemName: "xmark")
                             .foregroundColor(.gray)
@@ -48,7 +49,7 @@ struct MealListView: View {
     }
     
     private var filteredMeals: [Meal] {
-        member.savedMeals.filter {
+        meals.filter {
             searchText.isEmpty ? true :
             ($0.name?.lowercased().contains(searchText.lowercased()) ?? false)
         }

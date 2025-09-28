@@ -8,8 +8,9 @@
 import Foundation
 
 /// Meal object to store meal item
-struct Meal: Identifiable{
+struct Meal: Identifiable, Codable{
     var id = UUID()
+    var memberId: String?
     var name: String?
     var mealType: MealType
     var foods: [FoodItem]

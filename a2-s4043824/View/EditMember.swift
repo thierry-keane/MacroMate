@@ -16,7 +16,9 @@ import SwiftUI
 
 struct EditMember: View {
     @EnvironmentObject var familyVM: FamilyViewModel
+    @EnvironmentObject var authVM: AuthViewModel
     @Environment(\.dismiss) var dismiss
+    
     //State variables for form fields
     @State private var firstName = ""
     @State private var lastName = ""
@@ -187,28 +189,37 @@ struct EditMember: View {
                 Button(action: {
                     // save logic
                     guard let h = Int(height), let w = Int(weight) else { return }
-                    
-                    if isEditMode, let member = existingMember{ // modify member
-                        familyVM.updateMember(member,
-                            firstName: firstName,
-                            lastName: lastName,
-                            height: h,
-                            weight: w,
-                            gender: gender,
-                            birthDate: birthDate
-                        )
-                    } else{
-                        familyVM.addMember(
-                            firstName: firstName,
-                            lastName: lastName,
-                            height: h,
-                            weight: w,
-                            gender: gender,
-                            birthDate: birthDate
-                        )
+                    Task{
+                        if isEditMode, let member = existingMember{ // modify member
+                            // Update member
+                            let updated = FamilyMember(
+                                id: member.id,
+                                accountId: member.accountId,
+                                firstName: firstName,
+                                lastName: lastName,
+                                height: h,
+                                weight: w,
+                                gender: gender,
+                                birthDate: birthDate
+                            )
+                            await familyVM.updateMember(updated)
+                            
+                        } else{
+                            if let accountId = authVM.userId {
+                                let newMember = FamilyMember(
+                                    accountId: accountId,
+                                    firstName: firstName,
+                                    lastName: lastName,
+                                    height: h,
+                                    weight: w,
+                                    gender: gender,
+                                    birthDate: birthDate
+                                )
+                                await familyVM.addMember(newMember)
+                            }
+                        }
+                        dismiss()
                     }
-                    
-                    dismiss()
                 }){
                     Text(isEditMode ? "Update" : "Add Member")
                         .frame(maxWidth: .infinity)
@@ -240,8 +251,10 @@ struct EditMember: View {
             if isEditMode, let member = existingMember {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button(role: .destructive) {
-                        familyVM.deleteMember(member)
-                        dismiss()
+                        Task{
+                            await familyVM.deleteMember(member)
+                            dismiss()
+                        }
                     } label: {
                         Image(systemName: "trash")
                             .font(.system(size: 18, weight: .medium))
@@ -257,4 +270,5 @@ struct EditMember: View {
 #Preview {
     EditMember(isEditMode: false)
         .environmentObject(FamilyViewModel())
+        .environmentObject(AuthViewModel())
 }

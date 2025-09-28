@@ -16,6 +16,7 @@ import SwiftData
 struct Members_Food: View {
     @State private var selectedTab = "Food"
     @State private var searchText = ""
+    @EnvironmentObject var familyVM: FamilyViewModel
     @Binding var member: FamilyMember
     
     var body: some View {
@@ -34,7 +35,7 @@ struct Members_Food: View {
                     case "Recipe":
                         RecipeListView(searchText: searchText)
                     case "Meal":
-                        MealListView(member: $member, searchText: searchText)
+                        MealListView(member: $member, meals: familyVM.getMeals(for: member.id ?? ""), searchText: searchText)
                     default:
                         EmptyView()
                     }
@@ -117,18 +118,13 @@ extension Members_Food {
 #Preview {
     Members_Food(
         member: .constant(FamilyMember(
+            accountId: "123",
             firstName: "John",
             lastName: "Doe",
             height: 180,
             weight: 75,
             gender: .Male,
             birthDate: Date(),
-            dailyCalories: 800,
-            protein: 70,
-            carbs: 110,
-            fat: 40,
-            fibre: 15,
-            water: 6
         ))
     )
     .environmentObject(FamilyViewModel())
