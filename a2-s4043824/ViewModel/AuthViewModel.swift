@@ -23,8 +23,17 @@ final class AuthViewModel : ObservableObject {
     }
     
     init() {
+        // Listen to Firebase auth state changes
         Auth.auth().addStateDidChangeListener { [weak self] _, user in
-            self?.isAuthenticated = (user != nil)}
+        guard let self = self else { return }
+            if let user = user {
+                self.isAuthenticated = true
+                self.email = user.email ?? ""   // 👈 keep email in sync
+            } else {
+                self.isAuthenticated = false
+                self.email = ""
+            }
+        }
     }
     
     /// Handles sign up request
