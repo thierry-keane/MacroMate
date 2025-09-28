@@ -63,6 +63,7 @@ struct MacroCard: View { // each card view
     var name: String
     var current: Int
     var target: Int
+    var c: Color
     
     var body: some View {
         VStack(alignment: .leading) {
@@ -81,7 +82,7 @@ struct MacroCard: View { // each card view
         .padding()
         .frame(maxWidth: .infinity)
         .frame(minHeight: 120)
-        .background(Color(.systemGray6))
+        .background(c)
         .cornerRadius(20)
         .shadow(color: Color.black.opacity(0.2), radius: 3, x: 0, y: 1)
     }
@@ -231,12 +232,12 @@ struct Members_Home: View {
                 
                 VStack(spacing: 20) {
                     HStack(spacing: 16) {
-                        MacroCard(name: "Protein", current: member.protein, target: member.proteinTarget)
-                        MacroCard(name: "Carbs", current: member.carbs, target: member.carbsTarget)
+                        MacroCard(name: "Protein", current: member.protein, target: member.proteinTarget, c: Color.red)
+                        MacroCard(name: "Carbs", current: member.carbs, target: member.carbsTarget, c: Color.yellow)
                     }
                     HStack(spacing: 16) {
-                        MacroCard(name: "Fat", current: member.fat, target: member.fatTarget)
-                        MacroCard(name: "Fibre", current: member.fibre, target: member.fibreTarget)
+                        MacroCard(name: "Fat", current: member.fat, target: member.fatTarget, c: Color.orange)
+                        MacroCard(name: "Fibre", current: member.fibre, target: member.fibreTarget, c: Color.green)
                     }
                 }
                 .padding()
