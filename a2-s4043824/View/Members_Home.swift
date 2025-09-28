@@ -88,6 +88,118 @@ struct MacroCard: View { // each card view
     }
 }
 
+// MARK: - Subcomponents
+
+/// Toggle between "Daily" and "Weekly"
+struct TabSelector: View {
+    @Binding var selectedTab: String
+    let tabs: [String]
+    
+    var body: some View {
+        HStack {
+            ForEach(tabs, id: \.self) { tab in
+                Button(action: { selectedTab = tab }) {
+                    Text(tab)
+                        .padding()
+                        .frame(maxWidth: .infinity)
+                        .frame(maxHeight: 35)
+                        .foregroundColor(selectedTab == tab ? .white : .black)
+                        .background(selectedTab == tab ? Color.blue : Color.clear)
+                        .cornerRadius(20)
+                }
+            }
+        }
+        .padding(6)
+        .background(Color.gray.opacity(0.1))
+        .cornerRadius(25)
+        .padding(.horizontal)
+        .shadow(color: .black.opacity(0.2), radius: 3, x: 0, y: 1)
+    }
+}
+
+/// Displays daily calorie progress with circular chart
+struct CalorieSummaryCard: View {
+    var member: FamilyMember
+    var todaysMeals: [Meal]
+    
+    var body: some View {
+        HStack(spacing: 20) {
+            CircularProgressView(
+                progress: Double(member.dailyCalories(from: todaysMeals)) / Double(member.calorieTarget)
+            )
+            
+            VStack(alignment: .leading, spacing: 6) {
+                Text("\(member.dailyCalories(from: todaysMeals)) / \(member.calorieTarget)")
+                    .font(.title2)
+                Text("Calories")
+                
+                NavigationLink(destination: Text("Detailed Macros Break Down (to be implemented)")
+                    .navigationTitle("Macros Breakdown")) {
+                        Text("Go Deeper")
+                            .font(.caption)
+                            .foregroundColor(.blue)
+                        Image(systemName: "chevron.right")
+                            .font(.caption)
+                }
+            }
+        }
+        .padding()
+        .frame(maxWidth: .infinity, minHeight: 150)
+        .background(Color(.systemGray6))
+        .cornerRadius(20)
+        .padding(.horizontal)
+        .shadow(color: .black.opacity(0.2), radius: 3, x: 0, y: 1)
+    }
+}
+
+/// Displays water intake tracker
+struct WaterTrackerCard: View {
+    @EnvironmentObject var familyVM: FamilyViewModel
+    var member: FamilyMember
+    
+    var body: some View {
+        let water = familyVM.waterIntake[member.id ?? ""] ?? 0
+        
+        HStack(spacing: 20) {
+            VStack(spacing: 8) {
+                HStack(spacing: 10) {
+                    ForEach(0..<5) { i in
+                        Image(systemName: "drop.fill")
+                            .foregroundColor(i < water ? .blue : .gray.opacity(0.3))
+                    }
+                }
+                HStack(spacing: 10) {
+                    ForEach(5..<10) { i in
+                        Image(systemName: "drop.fill")
+                            .foregroundColor(i < water ? .blue : .gray.opacity(0.3))
+                    }
+                }
+            }
+            
+            Button(action: { familyVM.incrementWater(for: member) }) {
+                HStack {
+                    Image(systemName: "plus")
+                        .foregroundColor(.white)
+                    Text("I drank a glass of water")
+                        .font(.headline)
+                        .foregroundColor(.white)
+                        .padding(.vertical)
+                }
+            }
+            .padding(.horizontal)
+            .background(Color.blue)
+            .cornerRadius(10)
+        }
+        .padding()
+        .frame(maxWidth: .infinity)
+        .background(Color(.systemGray6))
+        .cornerRadius(20)
+        .padding(.horizontal)
+        .shadow(color: .black.opacity(0.2), radius: 3, x: 0, y: 1)
+    }
+}
+
+// MARK: - Main Members_Home
 /// Each ``FamilyMember``'s home page, displaying overall summary of calorie intake.
 ///  ### Overview
 ///  - Daily circle chart of calorie ``CircularProgressView``
@@ -95,157 +207,47 @@ struct MacroCard: View { // each card view
 ///  - Weekly bar graphs of calorie intake ``WeeklyBarChart``
 ///  - weekly intake of macros
 struct Members_Home: View {
-    @Environment(\.dismiss) var dismiss
     @EnvironmentObject var familyVM: FamilyViewModel
-    
     @State private var selectedTab = "Daily"
     let tabs = ["Daily", "Weekly"]
-    //TODO: implement weekly page
     
     @Binding var member: FamilyMember
     
     var body: some View {
-        VStack{
+        VStack {
             Spacer()
-            //Daily Weekly selection
-            HStack{
-                ForEach(tabs, id: \.self){tab in
-                    Button(action: {
-                        selectedTab = tab
-                    }){
-                        Text(tab)
-                            .padding()
-                            .frame(maxWidth: .infinity)
-                            .frame(maxHeight: 35)
-                            .foregroundColor(selectedTab == tab ? .white : .black)
-                            .background(selectedTab == tab ? Color.blue : Color.clear)
-                            .cornerRadius(20)
-                    }
-                }
-            }
-            .padding(6)
-            .background(Color.gray.opacity(0.1))
-            .cornerRadius(25)
-            .padding(.horizontal)
-            .frame(maxWidth: .infinity)
-            .shadow(color: Color.black.opacity(0.2), radius: 3, x: 0, y: 1)
             
+            TabSelector(selectedTab: $selectedTab, tabs: tabs)
             
-            ScrollView{
+            ScrollView {
                 let todaysMeals = familyVM.getMeals(for: member.id ?? "")
-                let weeklyMeals = familyVM.getMeals(for: member.id ?? "")
                 let weeklyCalories = [1000, 1200, 1500, 2000, 1800, 2200, 1900] // TODO: compute properly
-
-                if selectedTab == "Daily"{
-                    //Calorie Chart
-                    HStack(spacing: 20){
-                        CircularProgressView(
-                            progress: Double(member.dailyCalories(from:todaysMeals)) / Double(member.calorieTarget)
-                        )
-                        
-                        VStack(alignment: .leading, spacing: 6){
-                            Text("\(member.dailyCalories(from:todaysMeals)) / \(member.calorieTarget)")
-                                .font(.title2)
-                            Text("Calories")
-                            
-                            NavigationLink(destination: Text("Detailed Macros Break Down (to be implemented)")
-                                .navigationTitle("Macros Breakdown")){
-                                    Text("Go Deeper")
-                                        .font(.caption)
-                                        .foregroundColor(.blue)
-                                    Image(systemName: "chevron.right")
-                                        .font(.caption)
-                                }
-                        }
-                    }
-                    .padding()
-                    .frame(maxWidth: .infinity)
-                    .frame(height: 150)
-                    .background(Color(.systemGray6))
-                    .cornerRadius(20)
-                    .padding(.horizontal)
-                    .shadow(color: Color.black.opacity(0.2), radius: 3, x: 0, y: 1)
-                    
-                    // Water tracker
-                    HStack(spacing: 20) {
-                        VStack(spacing: 8){
-                            let water = familyVM.waterIntake[member.id ?? ""] ?? 0
-                            HStack(spacing: 10){
-                                
-                                ForEach(0..<5) { i in
-                                    Image(systemName: "drop.fill")
-                                        .foregroundColor(i < water ? .blue : .gray.opacity(0.3)) // example: 6/8
-                                }
-                            }
-                            
-                            HStack(spacing: 10){
-                                ForEach(5..<10) { i in
-                                    Image(systemName: "drop.fill")
-                                        .foregroundColor(i < water ? .blue : .gray.opacity(0.3)) // example: 6/8
-                                }
-                            }
-                        }
-                        
-                        Button(action: {
-                            familyVM.incrementWater(for: member)
-                        }) {
-                            Image(systemName: "plus")
-                                .foregroundColor(.white)
-                                .padding(1)
-                            Text("I drank a glass of water")
-                                .font(.headline)
-                                .foregroundColor(.white)
-                                .padding(.vertical)
-                        }
-                        .padding(.horizontal)
-                        .background(.blue)
-                        .cornerRadius(10)
-                        
-                    }
-                    .padding()
-                    .frame(maxWidth: .infinity)
-                    .background(Color(.systemGray6))
-                    .cornerRadius(20)
-                    .padding(.top)
-                    .padding(.horizontal)
-                    .shadow(color: Color.black.opacity(0.2), radius: 3, x: 0, y: 1)
-                    
-                } else{
-                    VStack(alignment: .leading) {
-                        WeeklyBarChart(
-                            weeklyData: weeklyCalories,
-                            maxValue: Double(member.calorieTarget)
-                       )
-                       
-                       NavigationLink(destination: Text("Weekly Breakdown (to be implemented)")
-                           .navigationTitle("Weekly Breakdown")) {
-                           Text("Go Deeper")
-                               .font(.caption)
-                               .foregroundColor(.blue)
-                               .frame(maxWidth: .infinity, alignment: .trailing)
-                       }
-                   }
-                   .padding()
-                   .frame(maxWidth: .infinity)
-                   .background(Color(.systemGray6))
-                   .cornerRadius(20)
-                   .padding(.horizontal)
-                   .shadow(color: Color.black.opacity(0.2), radius: 3, x: 0, y: 1)
-                }
-                //macros bar
                 
+                if selectedTab == "Daily" {
+                    CalorieSummaryCard(member: member, todaysMeals: todaysMeals)
+                        .padding(.top)
+                    WaterTrackerCard(member: member)
+                        .padding(.top)
+                } else {
+                    WeeklyBarChart(
+                        weeklyData: weeklyCalories,
+                        maxValue: Double(member.calorieTarget)
+                    )
+                    .padding()
+                }
+                
+                // Macros overview
                 VStack(spacing: 20) {
                     HStack(spacing: 16) {
-                        MacroCard(name: "Protein", current: member.dailyProtein(from: todaysMeals), target: member.proteinTarget, c: Color.red)
-                        MacroCard(name: "Carbs", current: member.dailyCarbs(from: todaysMeals), target: member.carbsTarget, c: Color.yellow)
+                        MacroCard(name: "Protein", current: member.dailyProtein(from: todaysMeals), target: member.proteinTarget, c: .red)
+                        MacroCard(name: "Carbs", current: member.dailyCarbs(from: todaysMeals), target: member.carbsTarget, c: .yellow)
                     }
                     HStack(spacing: 16) {
-                        MacroCard(name: "Fat", current: member.dailyFat(from: todaysMeals), target: member.fatTarget, c: Color.orange)
-                        MacroCard(name: "Fibre", current: member.dailyFibre(from: todaysMeals), target: member.fibreTarget, c: Color.green)
+                        MacroCard(name: "Fat", current: member.dailyFat(from: todaysMeals), target: member.fatTarget, c: .orange)
+                        MacroCard(name: "Fibre", current: member.dailyFibre(from: todaysMeals), target: member.fibreTarget, c: .green)
                     }
                 }
                 .padding()
-                
             }
         }
     }
@@ -254,14 +256,14 @@ struct Members_Home: View {
 #Preview {
     Members_Home(
         member: .constant(FamilyMember(
-                accountId: "123",
-                firstName: "John",
-                lastName: "Doe",
-                height: 180,
-                weight: 75,
-                gender: .Male,
-                birthDate: Date()
+            accountId: "123",
+            firstName: "John",
+            lastName: "Doe",
+            height: 180,
+            weight: 75,
+            gender: .Male,
+            birthDate: Date()
         ))
-        )
+    )
     .environmentObject(FamilyViewModel())
 }
