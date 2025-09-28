@@ -7,7 +7,19 @@
 import Foundation
 import FirebaseFirestore
 
-/// <#Description#>
+/// A family member tracked in the app.
+///
+/// Each ``FamilyMember`` is stored in Firestore under the ``familyMembers`` collection.
+/// Firestore automatically assigns the document ``id`` via ``@DocumentID``.
+///
+/// ### Properties
+/// - ``accountId``: The user ID (from Firebase Auth) that owns this member.
+/// - ``firstName`` / ``lastName``: The member’s name.
+/// - ``height`` / ``weight``: Used to calculate macro targets.
+/// - ``gender``: Male or Female, affects BMR calculation.
+/// - ``birthDate``: Used to calculate age.
+/// - Computed properties (calorieTarget, proteinTarget, etc.) provide recommended nutrition goals.
+///
 struct FamilyMember: Identifiable, Codable {
     @DocumentID var id: String? // Firestore handles document ID
     
@@ -33,6 +45,7 @@ extension FamilyMember {
     }
     
     // Example target formula (Mifflin-St Jeor BMR)
+    /// Count member target
     var calorieTarget: Int {
         let bmr: Double
         if gender == .Male {

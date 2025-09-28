@@ -7,8 +7,17 @@
 import SwiftUI
 import FirebaseFirestore
 
-/// Handles most of the app logic &
-/// Stores FamilyMember array "members"
+/// ViewModel that manages all app logic related to family members and meals.
+///
+/// This is an `ObservableObject` used with SwiftUI `@EnvironmentObject`.
+/// It communicates with Firestore to persist and fetch data.
+///
+/// ### Responsibilities
+/// - Load family members from Firestore (``loadMembers``).
+/// - Add, update, and delete members (``addMember``, ``updateMember``, ``deleteMember``).
+/// - Store meals locally (``allMeals``) with planned Firestore support.
+/// - Track daily water intake (``waterIntake``) for each member.
+/// - Provide weekly calorie totals (``weeklyCalories``).
 @MainActor
 class FamilyViewModel: ObservableObject { // adding members logic
     @Published var members: [FamilyMember] = []
@@ -21,6 +30,8 @@ class FamilyViewModel: ObservableObject { // adding members logic
     
     // TODO: Later, load meals from Firestore into allMeals
     
+    /// Load all members exist in firestore for an account id
+    /// - Parameter accountId: The accountId to be searched
     func loadMembers(for accountId: String) async{
         self.isLoading = true
         self.errorMessage = nil
@@ -64,7 +75,7 @@ class FamilyViewModel: ObservableObject { // adding members logic
     
     /// Handles Member details update.
     /// - Parameters:
-    ///   - member: takes in FamilyMember obj to check which member to updates.
+    ///   - member: takes in FamilyMember obj to check which member to update.
     // Update an existing member
     func updateMember(_ member: FamilyMember) async {
         guard let id = member.id else { return }  // Firestore doc ID
@@ -80,7 +91,7 @@ class FamilyViewModel: ObservableObject { // adding members logic
     }
     
     /// Handles member deletion
-    /// - Parameter member:
+    /// - Parameter member:  takes in FamilyMember obj to check which member to delete.
     func deleteMember(_ member: FamilyMember) async {
         guard let id = member.id else { return }
         self.errorMessage = nil

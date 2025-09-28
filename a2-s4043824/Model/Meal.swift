@@ -7,7 +7,20 @@
 
 import Foundation
 
-/// Meal object to store meal item
+
+/// A record of food eaten by a `FamilyMember`.
+///
+/// Each ``Meal`` belongs to a member (via ``memberId`` if you add it).
+/// A meal contains multiple ``FoodItem``s and provides computed
+/// totals for calories, protein, carbs, fat, and fibre.
+///
+/// ### Properties
+/// - ``id``: Unique ID for the meal (currently local UUID).
+/// - ``name``: Optional custom name (e.g. "Post-Workout").
+/// - ``mealType``: Breakfast, Lunch, or Dinner.
+/// - ``foods``: Array of ``FoodItem``s eaten in this meal.
+/// - ``date``: The date/time when the meal was logged.
+/// - ``totalCalories`` / ``totalProtein`` / etc.: Auto-calculated sums from ``foods``.
 struct Meal: Identifiable, Codable{
     var id = UUID()
     var memberId: String?
