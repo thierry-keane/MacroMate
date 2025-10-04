@@ -187,12 +187,12 @@ struct Members_Planner: View {
         )),
         meals: [
             Meal(memberId: "123", name: "Breakfast", mealType: .breakfast, foods: [
-                FoodItem(foodName: "Oats", kcal: 250, protein: 8, fat: 4, fibre: 5, carbs: 45),
-                FoodItem(foodName: "Banana", kcal: 100, protein: 1, fat: 0, fibre: 3, carbs: 27)
+                FoodItem(foodName: "Oats", kcal: 250, protein: 8, fat: 4, fibre: 5, carbs: 45, imageURL: ""),
+                FoodItem(foodName: "Banana", kcal: 100, protein: 1, fat: 0, fibre: 3, carbs: 27, imageURL: "")
             ]),
             Meal(memberId: "123", name: "Lunch", mealType: .lunch, foods: [
-                FoodItem(foodName: "Chicken Breast", kcal: 165, protein: 31, fat: 4, fibre: 0, carbs: 0),
-                FoodItem(foodName: "Rice", kcal: 206, protein: 4, fat: 0, fibre: 1, carbs: 45)
+                FoodItem(foodName: "Chicken Breast", kcal: 165, protein: 31, fat: 4, fibre: 0, carbs: 0, imageURL: ""),
+                FoodItem(foodName: "Rice", kcal: 206, protein: 4, fat: 0, fibre: 1, carbs: 45, imageURL: "")
             ])
         ]
         )

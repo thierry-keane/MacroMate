@@ -14,15 +14,38 @@ struct Food_Details: View {
     
     var body: some View {
         HStack{
-            Circle()
-                .fill(Color.gray.opacity(0.3))
-                .frame(width:120, height: 120)
-                .overlay(
-                    Image(food.imageName ?? "")
-                        .resizable()
-                        .scaledToFill()
-                )
-                .clipped()
+            if let urlString = food.imageURL, let url = URL(string: urlString) {
+                AsyncImage(url: url) { phase in
+                    switch phase {
+                    case .empty:
+                        Color.gray.opacity(0.2)
+                    case .success(let image):
+                        image
+                            .resizable()
+                            .scaledToFill()
+                    case .failure:
+                        Image(systemName: "photo")
+                            .resizable()
+                            .scaledToFit()
+                            .foregroundColor(.gray)
+                            .padding(8)
+                    @unknown default:
+                        EmptyView()
+                    }
+                }
+                .frame(width: 50, height: 50)
+                .clipShape(Circle())
+            } else {
+                Circle()
+                    .fill(Color.purple.opacity(0.2))
+                    .frame(width: 50, height: 50)
+                    .overlay(
+                        Text(String(food.foodName.prefix(1)))
+                            .font(.headline)
+                            .foregroundColor(.purple)
+                    )
+            }
+
             VStack(alignment: .leading, spacing: 10){
                 Text("Nutrition Facts per 100g")
                 Text("Calorie: \(food.kcal) kcal")
@@ -55,6 +78,6 @@ struct Food_Details: View {
 
 #Preview{
     Food_Details(
-        food: FoodItem(foodName: "Beef", kcal: 20)
+        food: FoodItem(foodName: "Beef", kcal: 20, protein: 0, fat: 0, fibre: 0, carbs: 0, imageURL: "")
     )
 }

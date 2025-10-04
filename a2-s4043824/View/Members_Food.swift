@@ -16,15 +16,19 @@ import SwiftData
 struct Members_Food: View {
     @State private var selectedTab = "Food"
     @State private var searchText = ""
+    @State private var searchTask: Task<Void, Never>? = nil
     @EnvironmentObject var familyVM: FamilyViewModel
     @Binding var member: FamilyMember
     
+    @Environment(\.modelContext) private var context
+    @StateObject private var foodVM = FoodViewModel()
+    
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            // 🔎 Search bar stays here
+            // Search bar stays here
             searchBar
             
-            // 🗂 Tab selector stays here
+            // Tab selector stays here
             tabSelector
             
             ScrollView {
@@ -32,6 +36,7 @@ struct Members_Food: View {
                     switch selectedTab {
                     case "Food":
                         FoodListView(searchText: searchText)
+                            .environmentObject(foodVM)
                     case "Recipe":
                         RecipeListView(searchText: searchText)
                     case "Meal":
@@ -50,22 +55,74 @@ struct Members_Food: View {
                 addMealButton
             }
         }
+        .onAppear {
+            foodVM.context = context
+            // Preload if there’s nothing saved yet
+            if foodVM.foods.isEmpty {
+                Task{
+                    await foodVM.preloadFoods()
+                }
+            }
+        }
+
     }
 }
 
 // MARK: - Subcomponents that stay in Members_Food
 extension Members_Food {
+    
+    @ViewBuilder
     private var searchBar: some View {
-        HStack {
-            Image(systemName: "magnifyingglass")
-                .foregroundColor(.gray)
-            TextField("Search \(selectedTab)...", text: $searchText)
-                .textFieldStyle(PlainTextFieldStyle())
+        VStack(spacing: 8) {
+            // Search field
+            HStack {
+                Image(systemName: "magnifyingglass")
+                    .foregroundColor(.gray)
+
+                TextField("Search \(selectedTab)...", text: $searchText)
+                    .textFieldStyle(PlainTextFieldStyle())
+                    .onChange(of: searchText) { newValue in
+                        guard selectedTab == "Food" else { return }
+
+                        // Cancel any ongoing search task
+                        searchTask?.cancel()
+
+                        // Debounce typing (0.5s delay)
+                        searchTask = Task {
+                            try? await Task.sleep(nanoseconds: 500_000_000)
+                            guard !Task.isCancelled else { return }
+
+                            await foodVM.searchFoods(query: newValue)
+                        }
+                    }
+            }
+            .padding(10)
+            .background(Color(.systemGray6))
+            .cornerRadius(12)
+            .padding(.horizontal)
+
+            // Save search results button
+            if selectedTab == "Food",
+               !searchText.isEmpty,
+               !foodVM.foods.isEmpty {
+                Button {
+                    Task {
+                        await foodVM.searchAndSave(query: searchText)
+                    }
+                } label: {
+                    HStack(spacing: 8) {
+                        Image(systemName: "tray.and.arrow.down.fill")
+                        Text("Save search results")
+                            .fontWeight(.semibold)
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(.blue)
+                .padding(.horizontal)
+                .transition(.opacity)
+            }
         }
-        .padding(10)
-        .background(Color(.systemGray6))
-        .cornerRadius(12)
-        .padding(.horizontal)
     }
     
     @ViewBuilder
@@ -128,5 +185,5 @@ extension Members_Food {
         ))
     )
     .environmentObject(FamilyViewModel())
-    .modelContainer(for: [RecipeEntity.self])
+    .modelContainer(for: [RecipeEntity.self, FoodItem.self])
 }

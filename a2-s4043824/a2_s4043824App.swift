@@ -39,6 +39,6 @@ struct a2_s4043824App: App {
                 .environmentObject(familyVM)
                 .environmentObject(authVM)
         }
-        .modelContainer(for: [RecipeEntity.self])
+        .modelContainer(for: [RecipeEntity.self, FoodItem.self])
     }
 }

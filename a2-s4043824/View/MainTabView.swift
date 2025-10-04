@@ -55,7 +55,7 @@ struct MainTabView: View {
                 }
             }
             ToolbarItem(placement: .principal) {
-                Text(titleForTab(selectedTab))
+                Text(member.firstName)
                     .font(.title)
                     .bold()
             }

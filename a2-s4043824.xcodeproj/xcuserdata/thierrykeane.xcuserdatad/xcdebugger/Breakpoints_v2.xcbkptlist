@@ -3,4 +3,54 @@
    uuid = "3E6C5EFE-5FA5-43C7-85CB-8E414D025451"
    type = "1"
    version = "2.0">
+   <Breakpoints>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "2ECE4114-C124-4A97-8B6E-1731306E58D8"
+            shouldBeEnabled = "No"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "../../../../../../var/folders/15/p_yr26_j597_g_pp8m9dfd5w0000gn/T/swift-generated-sources/@__swiftmacro_11a2_s40438240024FoodViewModelswift_ynAHffMX79_23_33_B4FD557E10EE1075A69B3250BB2111BFLl9PredicatefMf_.swift"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "1"
+            endingLineNumber = "1"
+            landmarkName = "unknown"
+            landmarkType = "0">
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "99D1EFFA-804F-4283-8819-5F7083CBE3B1"
+            shouldBeEnabled = "Yes"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "../../../../../../var/folders/15/p_yr26_j597_g_pp8m9dfd5w0000gn/T/swift-generated-sources/@__swiftmacro_11a2_s40438240024FoodViewModelswift_ynAHffMX79_23_33_B4FD557E10EE1075A69B3250BB2111BFLl9PredicatefMf_.swift"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "2"
+            endingLineNumber = "2"
+            landmarkName = "unknown"
+            landmarkType = "0">
+         </BreakpointContent>
+      </BreakpointProxy>
+      <BreakpointProxy
+         BreakpointExtensionID = "Xcode.Breakpoint.FileBreakpoint">
+         <BreakpointContent
+            uuid = "2DC5DD5F-BD64-4948-A832-0CA1CA0DE998"
+            shouldBeEnabled = "Yes"
+            ignoreCount = "0"
+            continueAfterRunningActions = "No"
+            filePath = "../../../../../../var/folders/15/p_yr26_j597_g_pp8m9dfd5w0000gn/T/swift-generated-sources/@__swiftmacro_11a2_s40438240024FoodViewModelswift_ynAHffMX95_39_33_B4FD557E10EE1075A69B3250BB2111BFLl9PredicatefMf_.swift"
+            startingColumnNumber = "9223372036854775807"
+            endingColumnNumber = "9223372036854775807"
+            startingLineNumber = "1"
+            endingLineNumber = "1"
+            landmarkName = "searchAndSave(query:)"
+            landmarkType = "37">
+         </BreakpointContent>
+      </BreakpointProxy>
+   </Breakpoints>
 </Bucket>

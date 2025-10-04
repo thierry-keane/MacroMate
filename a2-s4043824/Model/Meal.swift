@@ -21,7 +21,7 @@ import Foundation
 /// - ``foods``: Array of ``FoodItem``s eaten in this meal.
 /// - ``date``: The date/time when the meal was logged.
 /// - ``totalCalories`` / ``totalProtein`` / etc.: Auto-calculated sums from ``foods``.
-struct Meal: Identifiable, Codable{
+struct Meal: Identifiable{
     var id = UUID()
     var memberId: String?
     var name: String?

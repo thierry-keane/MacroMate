@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		86101C152E91174D001F3A03 /* FoodResponse.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86101C142E911748001F3A03 /* FoodResponse.swift */; };
+		86101C1A2E9117CA001F3A03 /* FoodViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86101C192E9117C4001F3A03 /* FoodViewModel.swift */; };
 		8678843A2E85A63500862709 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 867884392E85A63500862709 /* GoogleService-Info.plist */; };
 		8678843D2E85A97B00862709 /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = 8678843C2E85A97B00862709 /* FirebaseAuth */; };
 		8678843F2E85A97B00862709 /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = 8678843E2E85A97B00862709 /* FirebaseCore */; };
@@ -46,6 +48,8 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		86101C142E911748001F3A03 /* FoodResponse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoodResponse.swift; sourceTree = "<group>"; };
+		86101C192E9117C4001F3A03 /* FoodViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoodViewModel.swift; sourceTree = "<group>"; };
 		865A8E982E5CE56A00225043 /* a2-s4043824.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "a2-s4043824.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		867884392E85A63500862709 /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		867884562E85AE3900862709 /* AuthViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthViewModel.swift; sourceTree = "<group>"; };
@@ -123,6 +127,7 @@
 		8695D0432E855C2000A4B825 /* Model */ = {
 			isa = PBXGroup;
 			children = (
+				86101C142E911748001F3A03 /* FoodResponse.swift */,
 				86DB38552E8859F500756259 /* RecipeEntity.swift */,
 				86DB384F2E87FCEC00756259 /* RecipeResponse.swift */,
 				8695D03F2E855C2000A4B825 /* FamilyMember.swift */,
@@ -164,6 +169,7 @@
 		8695D0532E855C2000A4B825 /* ViewModel */ = {
 			isa = PBXGroup;
 			children = (
+				86101C192E9117C4001F3A03 /* FoodViewModel.swift */,
 				86DB38532E87FE6000756259 /* RecipeViewModel.swift */,
 				867884562E85AE3900862709 /* AuthViewModel.swift */,
 				8695D0522E855C2000A4B825 /* FamilyViewModel.swift */,
@@ -287,6 +293,7 @@
 				8695D0612E855C2000A4B825 /* Meal.swift in Sources */,
 				8695D0622E855C2000A4B825 /* FamilyMember.swift in Sources */,
 				8695D0632E855C2000A4B825 /* Recipe.swift in Sources */,
+				86101C1A2E9117CA001F3A03 /* FoodViewModel.swift in Sources */,
 				86C9BF782E886AA20029BF21 /* MealListView.swift in Sources */,
 				8695D0642E855C2000A4B825 /* a2_s4043824App.swift in Sources */,
 				8678845A2E85BE9100862709 /* SignUpView.swift in Sources */,
@@ -296,6 +303,7 @@
 				868B14702E89A386000476E6 /* CircularProgressView.swift in Sources */,
 				86C9BF742E886A560029BF21 /* FoodListView.swift in Sources */,
 				8695D0672E855C2000A4B825 /* MainTabView.swift in Sources */,
+				86101C152E91174D001F3A03 /* FoodResponse.swift in Sources */,
 				8695D0682E855C2000A4B825 /* LandingView.swift in Sources */,
 				8695D0692E855C2000A4B825 /* RecipeCard.swift in Sources */,
 			);
