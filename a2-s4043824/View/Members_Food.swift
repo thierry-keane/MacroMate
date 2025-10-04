@@ -64,7 +64,7 @@ struct Members_Food: View {
                 }
             }
         }
-
+        .padding(.top, -25)
     }
 }
 

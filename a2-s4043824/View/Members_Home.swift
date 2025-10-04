@@ -116,6 +116,7 @@ struct Members_Home: View {
                 .padding()
             }
         }
+        .padding(.top, -25)
     }
 }
 

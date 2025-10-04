@@ -51,8 +51,12 @@ struct MainTabView: View {
             ToolbarItem(placement: .navigationBarLeading) {
                 Button(action: { dismiss() }) {
                     Image(systemName: "chevron.left")
+                        .font(.system(size: 22, weight: .semibold))
                         .foregroundColor(.black)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle()) // keeps tap area full
                 }
+                .frame(width: 44, height: 44)
             }
             ToolbarItem(placement: .principal) {
                 Text(member.firstName)

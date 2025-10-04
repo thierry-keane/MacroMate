@@ -76,6 +76,7 @@ struct Members_Planner: View {
             }
             Spacer()
         }
+        .padding(.top, -25)
             
     }
     
