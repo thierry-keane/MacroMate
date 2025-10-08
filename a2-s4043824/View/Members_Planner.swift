@@ -14,6 +14,8 @@ import SwiftUI
 
 struct Members_Planner: View {
     @Environment(\.dismiss) var dismiss
+    @EnvironmentObject private var familyVM: FamilyViewModel
+    @EnvironmentObject private var foodVM: FoodViewModel
     
     @State private var selectedDateIndex = 0
     private let days: [Date] = {
@@ -22,7 +24,10 @@ struct Members_Planner: View {
         return (0..<21).compactMap { calendar.date(byAdding: .day, value: $0, to: today) }
     }()
     @Binding var member: FamilyMember
-    @State var meals: [Meal]
+    @State private var meals: [Meal] = []
+    @State private var showAddFoodSheet = false
+    @State private var selectedMealType: MealType? = nil
+
 
     var body: some View {
         
@@ -58,14 +63,6 @@ struct Members_Planner: View {
             .padding(.horizontal)
             .padding(.top, 15)
             
-            NavigationLink(destination: Text("Quick Copy (to be implemented)")
-                .navigationTitle("Quick Copy")){
-                Text("Quick Copy")
-                    .font(.subheadline)
-                    .foregroundColor(.blue)
-            }
-                .padding(.leading, 20)
-            
             ScrollView{
                 VStack {
                    ForEach(MealType.allCases, id: \.self) { type in
@@ -77,7 +74,27 @@ struct Members_Planner: View {
             Spacer()
         }
         .padding(.top, -25)
-            
+        .sheet(isPresented: $showAddFoodSheet, onDismiss : {
+            Task {await loadMealsForSelectedDate()}
+        }){
+            if let mealType = selectedMealType {
+                AddFoodToPlannerView(
+                    member: $member,
+                    mealType: mealType,
+                    date: days[selectedDateIndex]
+                )
+                .environmentObject(familyVM)
+                .environmentObject(foodVM)
+            }
+        }
+        .task {
+            await loadMealsForSelectedDate()
+        }
+        .onChange(of: selectedDateIndex) { _ in
+            Task {
+                await loadMealsForSelectedDate()
+            }
+        }
     }
     
     // Each meal view
@@ -143,7 +160,10 @@ struct Members_Planner: View {
            }
            
            // Add new food button
-           NavigationLink(destination: Text("Add food (to be implemented)")) {
+           Button {
+               selectedMealType = type
+               showAddFoodSheet = true
+           } label: {
                HStack {
                    Image(systemName: "plus")
                        .foregroundColor(.blue)
@@ -154,14 +174,22 @@ struct Members_Planner: View {
                .frame(maxWidth: .infinity)
                .padding()
                .background(Color.white)
-//               .cornerRadius(12)
-//               .shadow(color: Color.black.opacity(0.2), radius: 3, x: 0, y: 1)
+               .cornerRadius(12)
+               .shadow(color: Color.black.opacity(0.1), radius: 2, x: 0, y: 1)
            }
            .padding(.horizontal, 8)
+
        }
        .padding(.vertical, 8)
     }
     
+    @MainActor
+    func loadMealsForSelectedDate() async {
+        guard let memberId = member.id else { return }
+        let selectedDate = days[selectedDateIndex]
+        meals = await familyVM.fetchMeals(for: memberId, on: selectedDate)
+    }
+
     func shortWeekday(for date: Date) -> String {
         let formatter = DateFormatter()
         formatter.dateFormat = "E" // Mon, Tue, etc.
@@ -185,17 +213,8 @@ struct Members_Planner: View {
                 weight: 75,
                 gender: .Male,
                 birthDate: Date()
-        )),
-        meals: [
-            Meal(memberId: "123", name: "Breakfast", mealType: .breakfast, foods: [
-                FoodItem(foodName: "Oats", kcal: 250, protein: 8, fat: 4, fibre: 5, carbs: 45, imageURL: ""),
-                FoodItem(foodName: "Banana", kcal: 100, protein: 1, fat: 0, fibre: 3, carbs: 27, imageURL: "")
-            ]),
-            Meal(memberId: "123", name: "Lunch", mealType: .lunch, foods: [
-                FoodItem(foodName: "Chicken Breast", kcal: 165, protein: 31, fat: 4, fibre: 0, carbs: 0, imageURL: ""),
-                FoodItem(foodName: "Rice", kcal: 206, protein: 4, fat: 0, fibre: 1, carbs: 45, imageURL: "")
-            ])
-        ]
+        ))
         )
     .environmentObject(FamilyViewModel())
+    .environmentObject(FoodViewModel())
 }

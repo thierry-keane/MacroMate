@@ -18,15 +18,26 @@ struct RecipeDetailsView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                Rectangle()
-                    .fill(Color.gray.opacity(0.3))
-                    .frame(height: 200)
-                    .overlay(
-                        Image(recipe.strMealThumb ?? "")
+                AsyncImage(url: URL(string: recipe.strMealThumb ?? "")){ phase in
+                    switch phase{
+                    case .empty:
+                        Color.gray.opacity(0.3) // placeholder
+                    case .success(let image):
+                        image.resizable()
+                            .scaledToFit()
+                    case .failure(_):
+                        Image(systemName: "photo")
                             .resizable()
-                            .scaledToFill()
-                    )
-                    .clipped()
+                            .scaledToFit()
+                            .foregroundColor(.gray)
+                            .padding()
+                    @unknown default:
+                        EmptyView()
+                    }
+                }
+                .frame(height: 200)
+                .clipped()
+                .cornerRadius(12)
                 
                 Text(recipe.strMeal ?? "")
                     .font(.largeTitle)

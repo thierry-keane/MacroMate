@@ -10,19 +10,19 @@ import SwiftData
 
 struct FoodListView: View {
     @Environment(\.modelContext) private var context
-
-    // @Query syntax — no need for explicit FetchDescriptor
-    @Query(sort: \FoodItem.foodName) private var savedFoods: [FoodItem]
-
-    // ViewModel (context will be assigned onAppear)
     @EnvironmentObject var viewModel: FoodViewModel
 
+    // Query saved foods from SwiftData
+    @Query(sort: \FoodItem.foodName) private var savedFoods: [FoodItem]
+
     var searchText: String
+    /// Optional selection handler — if set, disables navigation
+    var onSelect: ((FoodItem) -> Void)? = nil
 
     var body: some View {
         VStack {
             if viewModel.isLoading {
-                VStack{
+                VStack {
                     Spacer()
                     ProgressView("Loading foods...")
                         .padding(.top, 20)
@@ -33,7 +33,6 @@ struct FoodListView: View {
                 Text("Error: \(error)")
                     .foregroundColor(.red)
             } else {
-                // Filter search results
                 let displayedFoods = viewModel.foods.isEmpty ? savedFoods : viewModel.foods
 
                 if displayedFoods.isEmpty {
@@ -58,18 +57,28 @@ struct FoodListView: View {
                         searchText.isEmpty ? true :
                         $0.foodName.localizedCaseInsensitiveContains(searchText)
                     }) { food in
-                        FoodRow(food: food)
+                        if let onSelect {
+                            // ✅ Selection mode for AddFoodToPlannerView
+                            Button(action: { onSelect(food) }) {
+                                FoodRowContent(food: food)
+                            }
+                            .buttonStyle(.plain)
+                        } else {
+                            // ✅ Default navigation mode for Food page
+                            NavigationLink(destination: Food_Details(food: food)) {
+                                FoodRowContent(food: food)
+                            }
+                        }
                     }
                 }
             }
         }
         .onAppear {
-            // Give the view model the real SwiftData context from environment
             viewModel.context = context
 
             // Preload on first open if database empty
             if savedFoods.isEmpty {
-                Task{
+                Task {
                     await viewModel.preloadFoods()
                 }
             }
@@ -77,61 +86,58 @@ struct FoodListView: View {
     }
 }
 
-// MARK: - FoodRow (unchanged)
-private struct FoodRow: View {
+// MARK: - Row layout reused for both modes
+private struct FoodRowContent: View {
     var food: FoodItem
 
     var body: some View {
-        NavigationLink(destination: Food_Details(food: food)) {
-            HStack {
-                if let urlString = food.imageURL, let url = URL(string: urlString) {
-                    AsyncImage(url: url) { phase in
-                        switch phase {
-                        case .empty:
-                            Color.gray.opacity(0.2)
-                        case .success(let image):
-                            image
-                                .resizable()
-                                .scaledToFill()
-                        case .failure:
-                            Image(systemName: "photo")
-                                .resizable()
-                                .scaledToFit()
-                                .foregroundColor(.gray)
-                                .padding(8)
-                        @unknown default:
-                            EmptyView()
-                        }
+        HStack {
+            if let urlString = food.imageURL, let url = URL(string: urlString) {
+                AsyncImage(url: url) { phase in
+                    switch phase {
+                    case .empty:
+                        Color.gray.opacity(0.2)
+                    case .success(let image):
+                        image
+                            .resizable()
+                            .scaledToFill()
+                    case .failure:
+                        Image(systemName: "photo")
+                            .resizable()
+                            .scaledToFit()
+                            .foregroundColor(.gray)
+                            .padding(8)
+                    @unknown default:
+                        EmptyView()
                     }
+                }
+                .frame(width: 50, height: 50)
+                .clipShape(Circle())
+            } else {
+                Circle()
+                    .fill(Color.purple.opacity(0.2))
                     .frame(width: 50, height: 50)
-                    .clipShape(Circle())
-                } else {
-                    Circle()
-                        .fill(Color.purple.opacity(0.2))
-                        .frame(width: 50, height: 50)
-                        .overlay(
-                            Text(String(food.foodName.prefix(1)))
-                                .font(.headline)
-                                .foregroundColor(.purple)
-                        )
-                }
-
-
-                VStack(alignment: .leading, spacing: 5) {
-                    Text(food.foodName)
-                        .font(.headline)
-                        .foregroundColor(.black)
-                    Text("\(food.kcal) calories")
-                        .font(.subheadline)
-                        .foregroundColor(.gray)
-                }
-                Spacer()
+                    .overlay(
+                        Text(String(food.foodName.prefix(1)))
+                            .font(.headline)
+                            .foregroundColor(.purple)
+                    )
             }
+
+            VStack(alignment: .leading, spacing: 5) {
+                Text(food.foodName)
+                    .font(.headline)
+                    .foregroundColor(.black)
+                Text("\(food.kcal) calories")
+                    .font(.subheadline)
+                    .foregroundColor(.gray)
+            }
+            Spacer()
         }
         .padding(.vertical, 8)
         .padding(.horizontal)
         .background(Color.white)
         .cornerRadius(12)
-        .shadow(color: Color.black.opacity(0.2), radius: 3, x: 0, y: 1)
+        .shadow(color: Color.black.opacity(0.1), radius: 2, x: 0, y: 1)
     }
 }

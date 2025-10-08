@@ -28,6 +28,7 @@ class AppDelegate: NSObject, UIApplicationDelegate {
 struct a2_s4043824App: App {
     @StateObject var familyVM = FamilyViewModel()
     @StateObject var authVM = AuthViewModel()
+    @StateObject var foodVM = FoodViewModel()
     
     // register app delegate for Firebase setup
     @UIApplicationDelegateAdaptor(AppDelegate.self) var delegate
@@ -38,6 +39,7 @@ struct a2_s4043824App: App {
             LandingView()
                 .environmentObject(familyVM)
                 .environmentObject(authVM)
+                .environmentObject(foodVM)
         }
         .modelContainer(for: [RecipeEntity.self, FoodItem.self])
     }

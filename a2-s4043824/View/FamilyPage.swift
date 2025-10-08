@@ -17,6 +17,7 @@ import SwiftUI
 /// - Depends on: `FamilyViewModel`, `MainTabView`, `EditMember`
 struct FamilyPage: View {
     @EnvironmentObject var familyVM: FamilyViewModel
+    @EnvironmentObject var foodVM: FoodViewModel
     @EnvironmentObject var authVM: AuthViewModel
     
     var body: some View {
@@ -39,7 +40,10 @@ struct FamilyPage: View {
                             HStack {
                                 // Entire row is tappable
                                 // TODO Implement Member Details page
-                                NavigationLink(destination: MainTabView(member: $member)) {
+                                NavigationLink(destination: MainTabView(member: $member)
+                                    .environmentObject(familyVM)
+                                    .environmentObject(foodVM)
+                                    .environmentObject(authVM)) {
                                     HStack {
                                         Circle()
                                             .fill(Color.purple.opacity(0.2))
@@ -59,7 +63,9 @@ struct FamilyPage: View {
                                 }
                                 .buttonStyle(PlainButtonStyle())
 
-                                NavigationLink(destination: EditMember(isEditMode: true, existingMember: member)){
+                                NavigationLink(destination: EditMember(isEditMode: true, existingMember: member)
+                                    .environmentObject(familyVM)
+                                    ){
                                     Image(systemName: "pencil")
                                         .foregroundColor(.gray)
                                         .padding(10)
@@ -134,6 +140,7 @@ struct FamilyPage: View {
 #Preview {
     FamilyPage()
         .environmentObject(FamilyViewModel())
+        .environmentObject(FoodViewModel())
         .environmentObject(AuthViewModel())
 }
 

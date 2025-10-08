@@ -56,15 +56,25 @@ class FoodViewModel: ObservableObject {
     func searchFoods(query: String) async {
         guard !query.isEmpty else { return }
         isLoading = true
+        errorMessage = nil
         defer { isLoading = false }
-        
+
         do {
             let products = try await service.fetchFoods(query: query)
-            foods = products.map { FoodItem(from: $0) }
+            // Only update if the task wasn't cancelled midway
+            guard !Task.isCancelled else { return }
+            await MainActor.run {
+                self.foods = products.map { FoodItem(from: $0) }
+            }
+        } catch is CancellationError {
+            //Do nothing — cancellation is expected when user types fast
         } catch {
-            errorMessage = error.localizedDescription
+            await MainActor.run {
+                self.errorMessage = "Error: \(error.localizedDescription)"
+            }
         }
     }
+
     
     func searchAndSave(query: String) async {
         guard !query.isEmpty, let context else { return }

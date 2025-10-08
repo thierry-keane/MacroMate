@@ -21,7 +21,7 @@ struct Members_Food: View {
     @Binding var member: FamilyMember
     
     @Environment(\.modelContext) private var context
-    @StateObject private var foodVM = FoodViewModel()
+    @EnvironmentObject private var foodVM: FoodViewModel
     
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {

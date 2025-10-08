@@ -45,6 +45,7 @@
 		86DB38502E87FCF800756259 /* RecipeResponse.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86DB384F2E87FCEC00756259 /* RecipeResponse.swift */; };
 		86DB38542E87FE6900756259 /* RecipeViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86DB38532E87FE6000756259 /* RecipeViewModel.swift */; };
 		86DB38562E8859F900756259 /* RecipeEntity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86DB38552E8859F500756259 /* RecipeEntity.swift */; };
+		86DCE0A32E956681004D524C /* AddFoodToPlannerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86DCE0A22E95667A004D524C /* AddFoodToPlannerView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -84,6 +85,7 @@
 		86DB384F2E87FCEC00756259 /* RecipeResponse.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeResponse.swift; sourceTree = "<group>"; };
 		86DB38532E87FE6000756259 /* RecipeViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeViewModel.swift; sourceTree = "<group>"; };
 		86DB38552E8859F500756259 /* RecipeEntity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeEntity.swift; sourceTree = "<group>"; };
+		86DCE0A22E95667A004D524C /* AddFoodToPlannerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddFoodToPlannerView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -141,6 +143,7 @@
 		8695D0512E855C2000A4B825 /* View */ = {
 			isa = PBXGroup;
 			children = (
+				86DCE0A22E95667A004D524C /* AddFoodToPlannerView.swift */,
 				868B14752E89A463000476E6 /* WaterTrackerCard.swift */,
 				868B14732E89A424000476E6 /* CalorieSummaryCard.swift */,
 				868B14712E89A3EA000476E6 /* WeeklyBarChart.swift */,
@@ -291,6 +294,7 @@
 				8695D0602E855C2000A4B825 /* FamilyPage.swift in Sources */,
 				86C9BF762E886A6F0029BF21 /* RecipeListView.swift in Sources */,
 				8695D0612E855C2000A4B825 /* Meal.swift in Sources */,
+				86DCE0A32E956681004D524C /* AddFoodToPlannerView.swift in Sources */,
 				8695D0622E855C2000A4B825 /* FamilyMember.swift in Sources */,
 				8695D0632E855C2000A4B825 /* Recipe.swift in Sources */,
 				86101C1A2E9117CA001F3A03 /* FoodViewModel.swift in Sources */,

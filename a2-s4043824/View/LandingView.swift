@@ -12,12 +12,14 @@ struct LandingView: View {
     @State private var isActive = false
     @EnvironmentObject var authVM: AuthViewModel
     @EnvironmentObject var familyVM: FamilyViewModel
+    @EnvironmentObject var foodVM: FoodViewModel
     
     var body: some View {
         if isActive {
             if authVM.isAuthenticated {
                 FamilyPage()
                     .environmentObject(familyVM)
+                    .environmentObject(foodVM)
             } else{
                 LoginView().environmentObject(authVM)
             }

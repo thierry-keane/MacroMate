@@ -54,6 +54,52 @@ class FamilyViewModel: ObservableObject { // adding members logic
         }
     }
     
+    @MainActor
+    func fetchMeals(for memberId: String, on date: Date) async -> [Meal] {
+        let db = Firestore.firestore()
+        let dayKey = DateFormatter.localizedString(from: date, dateStyle: .short, timeStyle: .none)
+
+        do {
+            let snapshot = try await db.collection("meals")
+                .whereField("memberId", isEqualTo: memberId)
+                .whereField("dateKey", isEqualTo: dayKey)
+                .getDocuments()
+            
+            let meals: [Meal] = snapshot.documents.compactMap { doc in
+                guard
+                    let mealTypeRaw = doc.data()["mealType"] as? String,
+                    let mealType = MealType(rawValue: mealTypeRaw),
+                    let foodsArray = doc.data()["foods"] as? [[String: Any]]
+                else { return nil }
+                
+                let foods = foodsArray.compactMap { foodDict -> FoodItem? in
+                    guard let name = foodDict["foodName"] as? String else { return nil }
+                    return FoodItem(
+                        foodName: name,
+                        kcal: foodDict["kcal"] as? Int ?? 0,
+                        protein: foodDict["protein"] as? Int ?? 0,
+                        fat: foodDict["fat"] as? Int ?? 0,
+                        fibre: foodDict["fibre"] as? Int ?? 0,
+                        carbs: foodDict["carbs"] as? Int ?? 0,
+                        imageURL: foodDict["imageURL"] as? String
+                    )
+                }
+                
+                return Meal(
+                    memberId: memberId,
+                    name: doc.data()["name"] as? String,
+                    mealType: mealType,
+                    foods: foods,
+                    date: (doc.data()["date"] as? Timestamp)?.dateValue()
+                )
+            }
+            return meals
+        } catch {
+            print("Failed to fetch meals:", error.localizedDescription)
+            return []
+        }
+    }
+    
     
     /// Add new ``FamilyMember`` to ``members``
     /// - Parameter member: the member obj to be added
@@ -103,6 +149,58 @@ class FamilyViewModel: ObservableObject { // adding members logic
         }
     }
     
+    @MainActor
+    func addFoodToPlanner(for member: FamilyMember, mealType: MealType, date: Date, food: FoodItem, portion: Double) async {
+        let db = Firestore.firestore()
+        
+        // Format date as day key (so all meals on same day group together)
+        let dayKey = DateFormatter.localizedString(from: date, dateStyle: .short, timeStyle: .none)
+        
+        do {
+            // Query existing meal for same day & type
+            let snapshot = try await db.collection("meals")
+                .whereField("memberId", isEqualTo: member.id ?? "")
+                .whereField("dateKey", isEqualTo: dayKey)
+                .whereField("mealType", isEqualTo: mealType.rawValue)
+                .getDocuments()
+            
+            // Scale food by portion (since food macros are per 100g)
+            let scaledFood: [String: Any] = [
+                "foodName": food.foodName as String,
+                "kcal": Int(Double(food.kcal) * portion / 100.0) as Int,
+                "protein": Int(Double(food.protein) * portion / 100.0) as Int,
+                "fat": Int(Double(food.fat) * portion / 100.0) as Int,
+                "fibre": Int(Double(food.fibre) * portion / 100.0) as Int,
+                "carbs": Int(Double(food.carbs) * portion / 100.0) as Int,
+                "portion": portion as Double,
+                "imageURL": food.imageURL ?? "" as String
+            ] as [String : Any]
+            
+            if let doc = snapshot.documents.first {
+                //  Existing meal found → append food
+                var foods = doc.data()["foods"] as? [[String: Any]] ?? []
+                foods.append(scaledFood)
+                
+                try await db.collection("meals").document(doc.documentID).updateData(["foods": foods])
+            } else {
+                // 🆕 Create new meal document
+                let newMeal: [String: Any] = [
+                    "memberId": member.id ?? "",
+                    "mealType": mealType.rawValue,
+                    "date": Timestamp(date: date),
+                    "dateKey": dayKey,
+                    "foods": [scaledFood],
+                    "isTemplate": false
+                ]
+                try await db.collection("meals").addDocument(data: newMeal)
+            }
+        } catch {
+            print("❌ Failed to add food to planner:", error.localizedDescription)
+        }
+    }
+
+
+    
     func deleteMeal(_ meal: Meal) {
         allMeals.removeAll { $0.id == meal.id }
         // TODO: also delete from Firestore
@@ -139,6 +237,8 @@ class FamilyViewModel: ObservableObject { // adding members logic
            guard let id = member.id else { return }
            waterIntake[id] = 0
        }
+    
+    
 }
 
 extension FamilyViewModel {
