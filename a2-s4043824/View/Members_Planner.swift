@@ -117,44 +117,9 @@ struct Members_Planner: View {
            // Show foods if available
            if let foods = meal?.foods, !foods.isEmpty {
                ForEach(foods) { food in
-                   HStack {
-                       NavigationLink(destination: Text("\(food.foodName) details (to be implemented)")) {
-                           HStack {
-                               Circle()
-                                   .fill(Color.purple.opacity(0.2))
-                                   .frame(width: 32, height: 32)
-                                   .overlay(
-                                       Text(String(food.foodName.prefix(1)))
-                                           .font(.caption)
-                                           .foregroundColor(.purple)
-                                   )
-                               
-                               VStack(alignment: .leading) {
-                                   Text(food.foodName)
-                                       .font(.headline)
-                                       .foregroundColor(.black)
-                                   Text("\(food.kcal) kcal")
-                                       .font(.caption)
-                                       .foregroundColor(.gray)
-                               }
-                           }
-                       }
-                       .buttonStyle(PlainButtonStyle())
-                       
-                       Spacer()
-                    
-                       Button(action: {
-                           // TODO: delete food logic
-                       }) {
-                           Image(systemName: "xmark")
-                               .foregroundColor(.gray)
-                       }
+                   FoodRow(food: food, showDelete: true) {
+                       // TODO: delete food logic here
                    }
-                   .frame(maxWidth: .infinity)
-                   .padding()
-                   .background(Color.white)
-                   .cornerRadius(12)
-                   .shadow(color: Color.black.opacity(0.2), radius: 3, x: 0, y: 1)
                }
                .padding(.horizontal, 8)
            }

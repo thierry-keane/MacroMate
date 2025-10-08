@@ -15,10 +15,6 @@
 		867884412E85A97B00862709 /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = 867884402E85A97B00862709 /* FirebaseFirestore */; };
 		867884572E85AE3D00862709 /* AuthViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 867884562E85AE3900862709 /* AuthViewModel.swift */; };
 		8678845A2E85BE9100862709 /* SignUpView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 867884592E85BE8C00862709 /* SignUpView.swift */; };
-		868B14702E89A386000476E6 /* CircularProgressView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 868B146F2E89A37B000476E6 /* CircularProgressView.swift */; };
-		868B14722E89A3F2000476E6 /* WeeklyBarChart.swift in Sources */ = {isa = PBXBuildFile; fileRef = 868B14712E89A3EA000476E6 /* WeeklyBarChart.swift */; };
-		868B14742E89A42A000476E6 /* CalorieSummaryCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 868B14732E89A424000476E6 /* CalorieSummaryCard.swift */; };
-		868B14762E89A46B000476E6 /* WaterTrackerCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 868B14752E89A463000476E6 /* WaterTrackerCard.swift */; };
 		8695D0572E855C2000A4B825 /* Profile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8695D04E2E855C2000A4B825 /* Profile.swift */; };
 		8695D0582E855C2000A4B825 /* Members_Planner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8695D04D2E855C2000A4B825 /* Members_Planner.swift */; };
 		8695D0592E855C2000A4B825 /* EditMember.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8695D0442E855C2000A4B825 /* EditMember.swift */; };
@@ -37,7 +33,6 @@
 		8695D0662E855C2000A4B825 /* Members_Food.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8695D04B2E855C2000A4B825 /* Members_Food.swift */; };
 		8695D0672E855C2000A4B825 /* MainTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8695D0492E855C2000A4B825 /* MainTabView.swift */; };
 		8695D0682E855C2000A4B825 /* LandingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8695D0472E855C2000A4B825 /* LandingView.swift */; };
-		8695D0692E855C2000A4B825 /* RecipeCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8695D04F2E855C2000A4B825 /* RecipeCard.swift */; };
 		8695D06A2E855C2000A4B825 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 8695D0552E855C2000A4B825 /* Assets.xcassets */; };
 		86C9BF742E886A560029BF21 /* FoodListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86C9BF732E886A510029BF21 /* FoodListView.swift */; };
 		86C9BF762E886A6F0029BF21 /* RecipeListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86C9BF752E886A6A0029BF21 /* RecipeListView.swift */; };
@@ -55,10 +50,6 @@
 		867884392E85A63500862709 /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		867884562E85AE3900862709 /* AuthViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthViewModel.swift; sourceTree = "<group>"; };
 		867884592E85BE8C00862709 /* SignUpView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignUpView.swift; sourceTree = "<group>"; };
-		868B146F2E89A37B000476E6 /* CircularProgressView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CircularProgressView.swift; sourceTree = "<group>"; };
-		868B14712E89A3EA000476E6 /* WeeklyBarChart.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeeklyBarChart.swift; sourceTree = "<group>"; };
-		868B14732E89A424000476E6 /* CalorieSummaryCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalorieSummaryCard.swift; sourceTree = "<group>"; };
-		868B14752E89A463000476E6 /* WaterTrackerCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WaterTrackerCard.swift; sourceTree = "<group>"; };
 		8695D03F2E855C2000A4B825 /* FamilyMember.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FamilyMember.swift; sourceTree = "<group>"; };
 		8695D0402E855C2000A4B825 /* FoodItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoodItem.swift; sourceTree = "<group>"; };
 		8695D0412E855C2000A4B825 /* Meal.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Meal.swift; sourceTree = "<group>"; };
@@ -74,7 +65,6 @@
 		8695D04C2E855C2000A4B825 /* Members_Home.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Members_Home.swift; sourceTree = "<group>"; };
 		8695D04D2E855C2000A4B825 /* Members_Planner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Members_Planner.swift; sourceTree = "<group>"; };
 		8695D04E2E855C2000A4B825 /* Profile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Profile.swift; sourceTree = "<group>"; };
-		8695D04F2E855C2000A4B825 /* RecipeCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeCard.swift; sourceTree = "<group>"; };
 		8695D0502E855C2000A4B825 /* RecipeDetailsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeDetailsView.swift; sourceTree = "<group>"; };
 		8695D0522E855C2000A4B825 /* FamilyViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FamilyViewModel.swift; sourceTree = "<group>"; };
 		8695D0542E855C2000A4B825 /* a2_s4043824App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = a2_s4043824App.swift; sourceTree = "<group>"; };
@@ -89,6 +79,11 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
+		86C713DF2E96BDFE00F41934 /* Components */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Components;
+			sourceTree = "<group>";
+		};
 		86DB384B2E87F92900756259 /* Services */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = Services;
@@ -143,11 +138,8 @@
 		8695D0512E855C2000A4B825 /* View */ = {
 			isa = PBXGroup;
 			children = (
+				86C713DF2E96BDFE00F41934 /* Components */,
 				86DCE0A22E95667A004D524C /* AddFoodToPlannerView.swift */,
-				868B14752E89A463000476E6 /* WaterTrackerCard.swift */,
-				868B14732E89A424000476E6 /* CalorieSummaryCard.swift */,
-				868B14712E89A3EA000476E6 /* WeeklyBarChart.swift */,
-				868B146F2E89A37B000476E6 /* CircularProgressView.swift */,
 				86C9BF772E886A9E0029BF21 /* MealListView.swift */,
 				86C9BF752E886A6A0029BF21 /* RecipeListView.swift */,
 				86C9BF732E886A510029BF21 /* FoodListView.swift */,
@@ -163,7 +155,6 @@
 				8695D04C2E855C2000A4B825 /* Members_Home.swift */,
 				8695D04D2E855C2000A4B825 /* Members_Planner.swift */,
 				8695D04E2E855C2000A4B825 /* Profile.swift */,
-				8695D04F2E855C2000A4B825 /* RecipeCard.swift */,
 				8695D0502E855C2000A4B825 /* RecipeDetailsView.swift */,
 			);
 			path = View;
@@ -210,6 +201,7 @@
 			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
+				86C713DF2E96BDFE00F41934 /* Components */,
 				86DB384B2E87F92900756259 /* Services */,
 			);
 			name = "a2-s4043824";
@@ -276,7 +268,6 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				868B14742E89A42A000476E6 /* CalorieSummaryCard.swift in Sources */,
 				867884572E85AE3D00862709 /* AuthViewModel.swift in Sources */,
 				8695D0572E855C2000A4B825 /* Profile.swift in Sources */,
 				8695D0582E855C2000A4B825 /* Members_Planner.swift in Sources */,
@@ -284,7 +275,6 @@
 				86DB38542E87FE6900756259 /* RecipeViewModel.swift in Sources */,
 				86DB38502E87FCF800756259 /* RecipeResponse.swift in Sources */,
 				8695D05A2E855C2000A4B825 /* FamilyViewModel.swift in Sources */,
-				868B14722E89A3F2000476E6 /* WeeklyBarChart.swift in Sources */,
 				8695D05B2E855C2000A4B825 /* LoginView.swift in Sources */,
 				86DB38562E8859F900756259 /* RecipeEntity.swift in Sources */,
 				8695D05C2E855C2000A4B825 /* Members_Home.swift in Sources */,
@@ -303,13 +293,10 @@
 				8678845A2E85BE9100862709 /* SignUpView.swift in Sources */,
 				8695D0652E855C2000A4B825 /* FoodItem.swift in Sources */,
 				8695D0662E855C2000A4B825 /* Members_Food.swift in Sources */,
-				868B14762E89A46B000476E6 /* WaterTrackerCard.swift in Sources */,
-				868B14702E89A386000476E6 /* CircularProgressView.swift in Sources */,
 				86C9BF742E886A560029BF21 /* FoodListView.swift in Sources */,
 				8695D0672E855C2000A4B825 /* MainTabView.swift in Sources */,
 				86101C152E91174D001F3A03 /* FoodResponse.swift in Sources */,
 				8695D0682E855C2000A4B825 /* LandingView.swift in Sources */,
-				8695D0692E855C2000A4B825 /* RecipeCard.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

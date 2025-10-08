@@ -43,9 +43,13 @@ struct AddFoodToPlannerView: View{
             .padding()
             .padding(.horizontal)
             
-            searchBar
-            
-            tabSelector
+            SearchBar(placeholder: "Search \(selectedTab)...", text: $searchText) { query in
+                if selectedTab == "Food" {
+                    await foodVM.searchFoods(query: query)
+                }
+            }
+
+            TabSelector(tabs: ["Food", "Meal"], selectedTab: $selectedTab)
             
             ScrollView {
                 VStack(spacing: 13){
@@ -121,88 +125,6 @@ struct AddFoodToPlannerView: View{
 
             
         }
-    }
-}
-
-extension AddFoodToPlannerView{
-    
-    @ViewBuilder
-    private var searchBar: some View {
-        VStack(spacing: 8) {
-            // Search field
-            HStack {
-                Image(systemName: "magnifyingglass")
-                    .foregroundColor(.gray)
-
-                TextField("Search \(selectedTab)...", text: $searchText)
-                    .textFieldStyle(PlainTextFieldStyle())
-                    .onChange(of: searchText) { newValue in
-                        guard selectedTab == "Food" else { return }
-
-                        // Cancel any ongoing search task
-                        searchTask?.cancel()
-
-                        // Debounce typing (0.5s delay)
-                        searchTask = Task {
-                            try? await Task.sleep(nanoseconds: 500_000_000)
-                            guard !Task.isCancelled else { return }
-
-                            await foodVM.searchFoods(query: newValue)
-                        }
-                    }
-            }
-            .padding(10)
-            .background(Color(.systemGray6))
-            .cornerRadius(12)
-            .padding(.horizontal)
-
-            // Save search results button
-            if selectedTab == "Food",
-               !searchText.isEmpty,
-               !foodVM.foods.isEmpty {
-                Button {
-                    Task {
-                        await foodVM.searchAndSave(query: searchText)
-                    }
-                } label: {
-                    HStack(spacing: 8) {
-                        Image(systemName: "tray.and.arrow.down.fill")
-                        Text("Save search results")
-                            .fontWeight(.semibold)
-                    }
-                    .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.borderedProminent)
-                .tint(.blue)
-                .padding(.horizontal)
-                .transition(.opacity)
-            }
-        }
-    }
-    
-    @ViewBuilder
-    private var tabSelector: some View {
-        let food_tabs = ["Food", "Meal"]
-        
-        HStack {
-            ForEach(food_tabs, id: \.self) { tab in
-                Button(action: { selectedTab = tab }) {
-                    Text(tab)
-                        .padding()
-                        .frame(maxWidth: .infinity)
-                        .frame(maxHeight: 35)
-                        .foregroundColor(selectedTab == tab ? .white : .black)
-                        .background(selectedTab == tab ? Color.blue : Color.clear)
-                        .cornerRadius(20)
-                }
-            }
-        }
-        .padding(6)
-        .background(Color.gray.opacity(0.1))
-        .cornerRadius(25)
-        .padding(.horizontal)
-        .frame(maxWidth: .infinity)
-        .padding(.top, 15)
     }
 }
 

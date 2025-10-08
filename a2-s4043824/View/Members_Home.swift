@@ -36,35 +36,6 @@ struct MacroCard: View { // each card view
     }
 }
 
-// MARK: - Subcomponents
-
-/// Toggle between "Daily" and "Weekly"
-struct TabSelector: View {
-    @Binding var selectedTab: String
-    let tabs: [String]
-    
-    var body: some View {
-        HStack {
-            ForEach(tabs, id: \.self) { tab in
-                Button(action: { selectedTab = tab }) {
-                    Text(tab)
-                        .padding()
-                        .frame(maxWidth: .infinity)
-                        .frame(maxHeight: 35)
-                        .foregroundColor(selectedTab == tab ? .white : .black)
-                        .background(selectedTab == tab ? Color.blue : Color.clear)
-                        .cornerRadius(20)
-                }
-            }
-        }
-        .padding(6)
-        .background(Color.gray.opacity(0.1))
-        .cornerRadius(25)
-        .padding(.horizontal)
-        .shadow(color: .black.opacity(0.2), radius: 3, x: 0, y: 1)
-    }
-}
-
 // MARK: - Main Members_Home
 /// Each ``FamilyMember``'s home page, displaying overall summary of calorie intake.
 ///  ### Overview
@@ -75,7 +46,6 @@ struct TabSelector: View {
 struct Members_Home: View {
     @EnvironmentObject var familyVM: FamilyViewModel
     @State private var selectedTab = "Daily"
-    let tabs = ["Daily", "Weekly"]
     
     @Binding var member: FamilyMember
     
@@ -83,7 +53,7 @@ struct Members_Home: View {
         VStack {
             Spacer()
             
-            TabSelector(selectedTab: $selectedTab, tabs: tabs)
+            TabSelector(tabs: ["Daily", "Weekly"], selectedTab: $selectedTab)
             
             ScrollView {
                 let todaysMeals = familyVM.getMeals(for: member.id ?? "")
