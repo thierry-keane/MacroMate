@@ -393,9 +393,13 @@ class FamilyViewModel: ObservableObject { // adding members logic
             print("Failed to remove food:", error.localizedDescription)
         }
     }
-
-
     
+    func loadTodaysMeals(for memberId: String) async -> [Meal] {
+        let today = Calendar.current.startOfDay(for: Date())
+        return await fetchMeals(for: memberId, on: today)
+    }
+
+
     func weeklyCalories(for memberId: String) -> [Int] {
         let calendar = Calendar.current
         var result: [Int] = []

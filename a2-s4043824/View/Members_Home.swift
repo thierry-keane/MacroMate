@@ -46,8 +46,9 @@ struct MacroCard: View { // each card view
 struct Members_Home: View {
     @EnvironmentObject var familyVM: FamilyViewModel
     @State private var selectedTab = "Daily"
-    
+    @State private var todaysMeals: [Meal] = []   // 🆕 store fetched meals
     @Binding var member: FamilyMember
+    @State private var isLoading = false
     
     var body: some View {
         VStack {
@@ -56,37 +57,67 @@ struct Members_Home: View {
             TabSelector(tabs: ["Daily", "Weekly"], selectedTab: $selectedTab)
             
             ScrollView {
-                let todaysMeals = familyVM.getMeals(for: member.id ?? "")
-                let weeklyCalories = [1000, 1200, 1500, 2000, 1800, 2200, 1900] // TODO: compute properly
-                
-                if selectedTab == "Daily" {
-                    CalorieSummaryCard(member: member, todaysMeals: todaysMeals)
-                        .padding(.top)
-                    WaterTrackerCard(member: member)
-                        .padding(.top)
+                if isLoading {
+                    ProgressView("Loading meals...")
+                        .padding(.top, 30)
                 } else {
-                    WeeklyBarChart(
-                        weeklyData: weeklyCalories,
-                        maxValue: Double(member.calorieTarget)
-                    )
+                    // Daily / Weekly toggle
+                    if selectedTab == "Daily" {
+                        CalorieSummaryCard(
+                            member: member,
+                            todaysMeals: todaysMeals
+                        )
+                        .padding(.top)
+                        
+                        WaterTrackerCard(member: member)
+                            .padding(.top)
+                    } else {
+                        WeeklyBarChart(
+                            weeklyData: [1000, 1200, 1500, 2000, 1800, 2200, 1900],
+                            maxValue: Double(member.calorieTarget)
+                        )
+                        .padding()
+                    }
+                    
+                    // 🔹 Macros summary
+                    VStack(spacing: 20) {
+                        HStack(spacing: 16) {
+                            MacroCard(name: "Protein",
+                                      current: member.dailyProtein(from: todaysMeals),
+                                      target: member.proteinTarget, c: .red)
+                            MacroCard(name: "Carbs",
+                                      current: member.dailyCarbs(from: todaysMeals),
+                                      target: member.carbsTarget, c: .yellow)
+                        }
+                        HStack(spacing: 16) {
+                            MacroCard(name: "Fat",
+                                      current: member.dailyFat(from: todaysMeals),
+                                      target: member.fatTarget, c: .orange)
+                            MacroCard(name: "Fibre",
+                                      current: member.dailyFibre(from: todaysMeals),
+                                      target: member.fibreTarget, c: .green)
+                        }
+                    }
                     .padding()
                 }
-                
-                // Macros overview
-                VStack(spacing: 20) {
-                    HStack(spacing: 16) {
-                        MacroCard(name: "Protein", current: member.dailyProtein(from: todaysMeals), target: member.proteinTarget, c: .red)
-                        MacroCard(name: "Carbs", current: member.dailyCarbs(from: todaysMeals), target: member.carbsTarget, c: .yellow)
-                    }
-                    HStack(spacing: 16) {
-                        MacroCard(name: "Fat", current: member.dailyFat(from: todaysMeals), target: member.fatTarget, c: .orange)
-                        MacroCard(name: "Fibre", current: member.dailyFibre(from: todaysMeals), target: member.fibreTarget, c: .green)
-                    }
-                }
-                .padding()
             }
         }
         .padding(.top, -25)
+        .task {
+            await loadTodaysMeals()
+        }
+        .onAppear {
+            Task { await loadTodaysMeals() }  // refresh every time you open
+        }
+    }
+    
+    // MARK: - Firestore Fetch
+    @MainActor
+    private func loadTodaysMeals() async {
+        guard let memberId = member.id else { return }
+        isLoading = true
+        todaysMeals = await familyVM.loadTodaysMeals(for: memberId)
+        isLoading = false
     }
 }
 
