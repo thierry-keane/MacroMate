@@ -58,13 +58,13 @@ struct FoodListView: View {
                         $0.foodName.localizedCaseInsensitiveContains(searchText)
                     }) { food in
                         if let onSelect {
-                            // ✅ Selection mode for AddFoodToPlannerView
+                            // Selection mode for AddFoodToPlannerView
                             Button(action: { onSelect(food) }) {
                                 FoodRow(food: food)
                             }
                             .buttonStyle(.plain)
                         } else {
-                            // ✅ Default navigation mode for Food page
+                            // Default navigation mode for Food page
                             NavigationLink(destination: Food_Details(food: food)) {
                                 FoodRow(food: food)
                             }

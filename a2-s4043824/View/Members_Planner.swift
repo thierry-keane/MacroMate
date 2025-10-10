@@ -49,6 +49,11 @@ struct Members_Planner: View {
                             onAddFood: {
                                 selectedMealType = type
                                 showAddFoodSheet = true
+                            },
+                            onMealUpdated: {
+                                Task{
+                                    await loadMealsForSelectedDate()
+                                }
                             }
                         )
                     }

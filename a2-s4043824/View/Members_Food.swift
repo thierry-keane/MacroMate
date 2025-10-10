@@ -85,9 +85,6 @@ struct Members_Food: View {
                     await foodVM.preloadFoods()
                 }
             }
-            Task.detached{
-                await familyVM.refreshMeals(for: member.id ?? "")
-            }
                 
         }
         .padding(.top, -25)

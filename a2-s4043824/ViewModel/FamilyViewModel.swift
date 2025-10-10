@@ -355,6 +355,45 @@ class FamilyViewModel: ObservableObject { // adding members logic
             print("Failed to add template meal:", error.localizedDescription)
         }
     }
+    
+    func removeFoodFromPlanner(for member: FamilyMember, mealType: MealType, date: Date, food: FoodItem) async {
+        let db = Firestore.firestore()
+        let dayKey = DateFormatter.localizedString(from: date, dateStyle: .short, timeStyle: .none)
+
+        do {
+            // Find the correct planner meal (same member, date, and type)
+            let snapshot = try await db.collection("meals")
+                .whereField("memberId", isEqualTo: member.id ?? "")
+                .whereField("dateKey", isEqualTo: dayKey)
+                .whereField("mealType", isEqualTo: mealType.rawValue)
+                .getDocuments()
+
+            guard let doc = snapshot.documents.first else {
+                print("No meal found for \(mealType.rawValue) on \(dayKey)")
+                return
+            }
+
+            // Get foods array and filter out the one we’re deleting
+            var foods = doc.data()["foods"] as? [[String: Any]] ?? []
+            foods.removeAll { item in
+                (item["foodName"] as? String ?? "") == food.foodName
+            }
+
+            if foods.isEmpty {
+                // If no foods remain, delete the whole meal
+                try await db.collection("meals").document(doc.documentID).delete()
+                print("Deleted empty meal document.")
+            } else {
+                // Otherwise just update the foods list
+                try await db.collection("meals").document(doc.documentID).updateData(["foods": foods])
+                print("Removed \(food.foodName) from \(mealType.rawValue)")
+            }
+
+        } catch {
+            print("Failed to remove food:", error.localizedDescription)
+        }
+    }
+
 
     
     func weeklyCalories(for memberId: String) -> [Int] {

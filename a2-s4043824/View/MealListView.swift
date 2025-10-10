@@ -79,6 +79,11 @@ struct MealListView: View {
                 }
             }
         }
+        .onAppear{
+            Task.detached{
+                await familyVM.refreshMeals(for: member.id ?? "")
+            }
+        }
     }
     
     private var filteredMeals: [Meal] {

@@ -12,7 +12,11 @@ struct MealSection: View {
     var member: FamilyMember
     var meal: Meal?
     var onAddFood: () -> Void
-
+    var onMealUpdated: () -> Void   
+    
+    @EnvironmentObject private var familyVM: FamilyViewModel
+    @State private var localFoods: [FoodItem] = []
+    
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             // Header
@@ -31,11 +35,14 @@ struct MealSection: View {
             if let foods = meal?.foods, !foods.isEmpty {
                 ForEach(foods) { food in
                     FoodRow(food: food, showDelete: true) {
-                        // TODO: delete food
+                        withAnimation(.easeInOut(duration: 0.25)) {
+                            deleteFood(food)
+                        }
                     }
+                    .transition(.move(edge: .trailing).combined(with: .opacity))
                 }
                 .padding(.horizontal, 8)
-            }
+            } 
 
             // Add new food button
             Button(action: onAddFood) {
@@ -55,5 +62,25 @@ struct MealSection: View {
             .padding(.horizontal, 8)
         }
         .padding(.vertical, 8)
+        .onAppear {
+            localFoods = meal?.foods ?? []
+        }
+    }
+    
+    // MARK: Delete Food Logic
+    private func deleteFood(_ food: FoodItem) {
+        guard let date = meal?.date else { return }
+        Task {
+            await familyVM.removeFoodFromPlanner(
+                for: member,
+                mealType: type,
+                date: date,
+                food: food
+            )
+        // Immediately remove from local state so UI feels instant
+            localFoods.removeAll { $0.id == food.id }
+            
+            onMealUpdated()
+        }
     }
 }
