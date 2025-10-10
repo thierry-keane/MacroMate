@@ -12,40 +12,71 @@ struct MealListView: View {
     @Binding var member: FamilyMember
     var meals: [Meal]
     var searchText: String
+    var onSelect: ((Meal) -> Void)? = nil   // nil = normal mode, non-nil = selection mode
     
     var body: some View {
         VStack(spacing: 16) {
             ForEach(filteredMeals) { meal in
-                HStack {
-                    NavigationLink(destination: MealDetailsView(meal: meal, member: $member)) {
+                // Selection mode for adding template meal
+                if let onSelect = onSelect {
+                    Button(action: {
+                        onSelect(meal)
+                    }) {
                         VStack(alignment: .leading, spacing: 8) {
-                            Text(meal.name ?? meal.mealType.rawValue)
-                                .font(.headline)
+                            HStack {
+                                Text(meal.name ?? meal.mealType.rawValue)
+                                    .font(.headline)
+                                Spacer()
+                                Text("\(meal.totalCalories) kcal")
+                                    .font(.subheadline)
+                                    .foregroundColor(.gray)
+                            }
                             
                             Text(meal.foods.map { $0.foodName }.joined(separator: " + "))
                                 .font(.subheadline)
                                 .foregroundColor(.gray)
                         }
+                        .padding()
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(Color.white)
+                        .cornerRadius(12)
+                        .shadow(color: Color.black.opacity(0.05), radius: 3, x: 0, y: 1)
                     }
-                    .buttonStyle(PlainButtonStyle())
+                    .buttonStyle(.plain)
                     
-                    Spacer()
-                    
-                    Button(action: {
-                        Task{
-                            await familyVM.deleteMeal(meal)
+                } else {
+                    // Default mode with navigation + delete
+                    HStack {
+                        NavigationLink(destination: MealDetailsView(meal: meal, member: $member)) {
+                            VStack(alignment: .leading, spacing: 8) {
+                                Text(meal.name ?? meal.mealType.rawValue)
+                                    .font(.headline)
+                                
+                                Text(meal.foods.map { $0.foodName }.joined(separator: " + "))
+                                    .font(.subheadline)
+                                    .foregroundColor(.gray)
+                            }
                         }
-                    }) {
-                        Image(systemName: "xmark")
-                            .foregroundColor(.gray)
-                            .padding(10)
+                        .buttonStyle(.plain)
+                        
+                        Spacer()
+                        
+                        Button(role: .destructive) {
+                            Task {
+                                await familyVM.deleteMeal(meal)
+                            }
+                        } label: {
+                            Image(systemName: "trash")
+                                .foregroundColor(.red)
+                                .padding(10)
+                        }
                     }
+                    .padding()
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Color.white)
+                    .cornerRadius(12)
+                    .shadow(color: Color.black.opacity(0.05), radius: 3, x: 0, y: 1)
                 }
-                .padding()
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Color.white)
-                .cornerRadius(12)
-                .shadow(color: Color.black.opacity(0.05), radius: 3, x: 0, y: 1)
             }
         }
     }
@@ -53,7 +84,7 @@ struct MealListView: View {
     private var filteredMeals: [Meal] {
         meals.filter {
             searchText.isEmpty ? true :
-            ($0.name?.lowercased().contains(searchText.lowercased()) ?? false)
+            ($0.name?.localizedCaseInsensitiveContains(searchText) ?? false)
         }
     }
 }

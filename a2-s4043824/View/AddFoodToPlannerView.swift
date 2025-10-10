@@ -60,7 +60,21 @@ struct AddFoodToPlannerView: View{
                         }
                             .environmentObject(foodVM)
                     case "Meal":
-                        MealListView(member: $member, meals: familyVM.getMeals(for: member.id ?? ""), searchText: searchText)
+                        MealListView(
+                            member: $member,
+                            meals: familyVM.getMeals(for: member.id ?? ""),
+                            searchText: searchText
+                        ) { selectedMeal in
+                            Task{
+                                await familyVM.addTemplateMealToPlanner(
+                                    for: member,
+                                    mealType: mealType,
+                                    date: date,
+                                    templateMeal: selectedMeal
+                                )
+                                dismiss()
+                            }
+                        }
                     default:
                         EmptyView()
                     }

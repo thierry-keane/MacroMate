@@ -320,6 +320,43 @@ class FamilyViewModel: ObservableObject { // adding members logic
         }
     }
     
+    func addTemplateMealToPlanner(for member: FamilyMember, mealType: MealType, date: Date, templateMeal: Meal) async {
+        let db = Firestore.firestore()
+        let dayKey = DateFormatter.localizedString(from: date, dateStyle: .short, timeStyle: .none)
+
+        do {
+            // Scale template’s foods if they contain portions
+            let foodsArray: [[String: Any]] = templateMeal.foods.map { food in
+                [
+                    "foodName": food.foodName,
+                    "kcal": food.kcal,
+                    "protein": food.protein,
+                    "fat": food.fat,
+                    "fibre": food.fibre,
+                    "carbs": food.carbs,
+                    "portion": 100.0,
+                    "imageURL": food.imageURL ?? ""
+                ]
+            }
+
+            // Create new planner meal for that date
+            let newMeal: [String: Any] = [
+                "memberId": member.id ?? "",
+                "mealType": mealType.rawValue,
+                "date": Timestamp(date: date),
+                "dateKey": dayKey,
+                "foods": foodsArray,
+                "isTemplate": false
+            ]
+
+            try await db.collection("meals").addDocument(data: newMeal)
+            print("Added template meal '\(templateMeal.name ?? "")' to planner.")
+        } catch {
+            print("Failed to add template meal:", error.localizedDescription)
+        }
+    }
+
+    
     func weeklyCalories(for memberId: String) -> [Int] {
         let calendar = Calendar.current
         var result: [Int] = []

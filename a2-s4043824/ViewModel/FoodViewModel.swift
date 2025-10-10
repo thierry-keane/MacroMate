@@ -46,7 +46,7 @@ class FoodViewModel: ObservableObject {
             try context.save()
             foods = try context.fetch(FetchDescriptor<FoodItem>())
             hasPreloaded = true
-            print("✅ Preloaded \(foods.count) foods from API → DB")
+            print("Preloaded \(foods.count) foods from API → DB")
             
         } catch {
             errorMessage = error.localizedDescription
@@ -99,7 +99,7 @@ class FoodViewModel: ObservableObject {
             }
             
             try context.save()
-            print("💾 Saved \(incoming.count) results (duplicates skipped)")
+            print("Saved \(incoming.count) results (duplicates skipped)")
         } catch {
             errorMessage = error.localizedDescription
         }
