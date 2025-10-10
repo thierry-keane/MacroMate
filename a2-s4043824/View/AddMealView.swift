@@ -127,15 +127,22 @@ struct AddMealView: View {
             } label: {
                 HStack {
                     Image(systemName: "tray.and.arrow.down.fill")
+                        .foregroundColor(.white)
                     Text("Save Meal")
-                        .bold()
+                        .font(.headline)
+                        .foregroundColor(.white)
                 }
                 .frame(maxWidth: .infinity)
+                .font(.system(size: 18, weight: .semibold))
+                .padding()
+                .background(Color.blue)
+                .cornerRadius(12)
+                .padding(5)
             }
-            .buttonStyle(.borderedProminent)
-            .tint(.green)
+            .padding(.horizontal)
+            .padding(.vertical, 10)
+            .padding(.bottom, 5)
             .disabled(mealName.isEmpty || selectedFoods.isEmpty)
-            .padding()
 
             if let error = errorMessage {
                 Text(error).foregroundColor(.red).padding(.horizontal)
