@@ -85,6 +85,10 @@ struct Members_Food: View {
                     await foodVM.preloadFoods()
                 }
             }
+            Task.detached{
+                await familyVM.refreshMeals(for: member.id ?? "")
+            }
+                
         }
         .padding(.top, -25)
     }
@@ -94,7 +98,12 @@ struct Members_Food: View {
 extension Members_Food {
     
     private var addMealButton: some View {
-        NavigationLink(destination: Text("Add Meal(to be implemented)")) {
+        NavigationLink(destination:
+            AddMealView(member: $member)
+                .environmentObject(familyVM)
+                .environmentObject(foodVM)
+               
+        ) {
             HStack {
                 Image(systemName: "plus").foregroundColor(.white)
                 Text("Add new Meal")
@@ -128,5 +137,6 @@ extension Members_Food {
         ))
     )
     .environmentObject(FamilyViewModel())
+    .environmentObject(FoodViewModel())
     .modelContainer(for: [RecipeEntity.self, FoodItem.self])
 }

@@ -195,10 +195,102 @@ class FamilyViewModel: ObservableObject { // adding members logic
                 try await db.collection("meals").addDocument(data: newMeal)
             }
         } catch {
-            print("❌ Failed to add food to planner:", error.localizedDescription)
+            print("Failed to add food to planner:", error.localizedDescription)
         }
     }
+    
+    func saveMeal(for member: FamilyMember, mealName: String, selectedFoods: [FoodItem], portions: [UUID: Double]) async -> Bool {
+       do {
+           let db = Firestore.firestore()
 
+           let foodsArray: [[String: Any]] = selectedFoods.map { food in
+               let portion = portions[food.id] ?? 100.0
+               let kcal = Int(Double(food.kcal) * portion / 100.0)
+               let protein = Int(Double(food.protein) * portion / 100.0)
+               let fat = Int(Double(food.fat) * portion / 100.0)
+               let fibre = Int(Double(food.fibre) * portion / 100.0)
+               let carbs = Int(Double(food.carbs) * portion / 100.0)
+
+               return [
+                   "foodName": food.foodName,
+                   "kcal": kcal,
+                   "protein": protein,
+                   "fat": fat,
+                   "fibre": fibre,
+                   "carbs": carbs,
+                   "portion": portion,
+                   "imageURL": food.imageURL ?? ""
+               ]
+           }
+
+           let mealData: [String: Any] = [
+               "memberId": member.id ?? "",
+               "name": mealName,
+               "foods": foodsArray,
+               "isTemplate": true,
+               "totalCalories": selectedFoods.reduce(0) { $0 + Int(Double($1.kcal) * (portions[$1.id] ?? 100) / 100) },
+               "totalProtein": selectedFoods.reduce(0) { $0 + Int(Double($1.protein) * (portions[$1.id] ?? 100) / 100) },
+               "createdAt": Timestamp(date: Date())
+           ]
+
+           try await db.collection("meals").addDocument(data: mealData)
+           return true
+       } catch {
+           errorMessage = "Failed to save meal: \(error.localizedDescription)"
+           return false
+       }
+   }
+    
+    
+    func fetchAllMeals(for memberId: String) async -> [Meal] {
+        let db = Firestore.firestore()
+        do {
+            let snapshot = try await db.collection("meals")
+                .whereField("memberId", isEqualTo: memberId)
+                .whereField("isTemplate", isEqualTo: true)
+                .getDocuments()
+
+            return snapshot.documents.compactMap { doc in
+                let data = doc.data()
+                let foodsData = data["foods"] as? [[String: Any]] ?? []
+                let foods = foodsData.compactMap { item -> FoodItem? in
+                    FoodItem(
+                        foodName: item["foodName"] as? String ?? "",
+                        kcal: item["kcal"] as? Int ?? 0,
+                        protein: item["protein"] as? Int ?? 0,
+                        fat: item["fat"] as? Int ?? 0,
+                        fibre: item["fibre"] as? Int ?? 0,
+                        carbs: item["carbs"] as? Int ?? 0,
+                        imageURL: item["imageURL"] as? String
+                    )
+                }
+
+                return Meal(
+                    memberId: data["memberId"] as? String ?? "",
+                    name: data["name"] as? String ?? "",
+                    mealType: .breakfast, // template has no type
+                    foods: foods,
+                    date: (data["createdAt"] as? Timestamp)?.dateValue()
+                )
+            }
+        } catch {
+            print("Fetch failed:", error.localizedDescription)
+            return []
+        }
+    }
+    
+    func refreshMeals(for memberId: String) async {
+        // Run Firestore work OFF the main actor
+        let fetch = fetchAllMeals  // avoid capturing self
+        let newMeals = await Task.detached(priority: .background) {
+            await fetch(memberId)
+        }.value
+
+        // Then update SwiftUI state safely
+        await MainActor.run {
+            self.allMeals = newMeals
+        }
+    }
 
     
     func deleteMeal(_ meal: Meal) {
