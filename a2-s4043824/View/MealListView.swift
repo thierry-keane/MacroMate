@@ -32,7 +32,9 @@ struct MealListView: View {
                     Spacer()
                     
                     Button(action: {
-                        familyVM.deleteMeal(meal)
+                        Task{
+                            await familyVM.deleteMeal(meal)
+                        }
                     }) {
                         Image(systemName: "xmark")
                             .foregroundColor(.gray)

@@ -293,9 +293,31 @@ class FamilyViewModel: ObservableObject { // adding members logic
     }
 
     
-    func deleteMeal(_ meal: Meal) {
-        allMeals.removeAll { $0.id == meal.id }
-        // TODO: also delete from Firestore
+    func deleteMeal(_ meal: Meal) async {
+        guard let memberId = meal.memberId else { return }
+        let db = Firestore.firestore()
+
+        do {
+            // Query for matching meal by member + name (and isTemplate)
+            let snapshot = try await db.collection("meals")
+                .whereField("memberId", isEqualTo: memberId)
+                .whereField("name", isEqualTo: meal.name ?? "")
+                .whereField("isTemplate", isEqualTo: true)
+                .getDocuments()
+
+            if let doc = snapshot.documents.first {
+                try await db.collection("meals").document(doc.documentID).delete()
+                print("Meal deleted from Firestore: \(meal.name ?? "")")
+            } else {
+                print("No matching meal found in Firestore for deletion")
+            }
+
+            // Update UI immediately
+            allMeals.removeAll { $0.name == meal.name && $0.memberId == memberId }
+
+        } catch {
+            print("Failed to delete meal:", error.localizedDescription)
+        }
     }
     
     func weeklyCalories(for memberId: String) -> [Int] {
