@@ -45,96 +45,135 @@ struct MacroCard: View { // each card view
 ///  - weekly intake of macros
 struct Members_Home: View {
     @EnvironmentObject var familyVM: FamilyViewModel
-    @State private var selectedTab = "Daily"
-    @State private var todaysMeals: [Meal] = []   // store fetched meals
-    @State private var weeklyCalories: [Int] = Array(repeating: 0, count: 7)
     @Binding var member: FamilyMember
-    @State private var isLoading = false
+    @State private var selectedTab = "Daily"
+    @State private var weeklyMacros: (protein: Int, carbs: Int, fat: Int, fibre: Int)? = nil
     
     var body: some View {
         VStack {
             Spacer()
             
+            // Tab selector
             TabSelector(tabs: ["Daily", "Weekly"], selectedTab: $selectedTab)
             
             ScrollView {
-                if isLoading {
-                    ProgressView("Loading meals...")
+                if familyVM.isLoading {
+                    ProgressView("Loading data...")
                         .padding(.top, 30)
                 } else {
-                    // Daily / Weekly toggle
                     if selectedTab == "Daily" {
-                        CalorieSummaryCard(
-                            member: member,
-                            todaysMeals: todaysMeals
-                        )
-                        .padding(.top)
-                        
-                        WaterTrackerCard(member: member)
-                            .padding(.top)
+                        dailySection
                     } else {
-                        WeeklyBarChart(
-                            weeklyData: weeklyCalories,
-                            maxValue: Double(member.calorieTarget)
-                        )
-                        .padding()
+                        weeklySection
                     }
-                    
-                    // 🔹 Macros summary
-                    VStack(spacing: 20) {
-                        HStack(spacing: 16) {
-                            MacroCard(name: "Protein",
-                                      current: member.dailyProtein(from: todaysMeals),
-                                      target: member.proteinTarget, c: .red)
-                            MacroCard(name: "Carbs",
-                                      current: member.dailyCarbs(from: todaysMeals),
-                                      target: member.carbsTarget, c: .yellow)
-                        }
-                        HStack(spacing: 16) {
-                            MacroCard(name: "Fat",
-                                      current: member.dailyFat(from: todaysMeals),
-                                      target: member.fatTarget, c: .orange)
-                            MacroCard(name: "Fibre",
-                                      current: member.dailyFibre(from: todaysMeals),
-                                      target: member.fibreTarget, c: .green)
-                        }
-                    }
-                    .padding()
                 }
             }
         }
         .padding(.top, -25)
         .task {
-            await loadTodaysMeals()
-            await loadWeeklyCalories()
+            await loadData()
         }
-        .onChange(of: selectedTab) { newTab in
-        if newTab == "Weekly" {
-            Task { await loadWeeklyCalories() }
+        .onChange(of: selectedTab) { _ in
+            Task { await loadData() }
+        }
+    }
+    
+    // MARK: - Subviews
+    
+    private var dailySection: some View {
+        VStack(spacing: 20) {
+            CalorieSummaryCard(
+                member: member,
+                todaysMeals: familyVM.todaysMeals
+            )
+            .padding(.top)
+            
+            WaterTrackerCard(member: member)
+                .padding(.top)
+            
+            macroCards(for: familyVM.todaysMeals)
+        }
+        .padding(.horizontal)
+    }
+    
+    // MARK: - Weekly Section
+    private var weeklySection: some View {
+        VStack(spacing: 14) {
+            WeeklyBarChart(
+                weeklyData: familyVM.weeklyCalories,
+                maxValue: Double(member.calorieTarget)
+            )
+            .frame(height: 230)
+            .padding(.top, 10)
+
+            if let macros = weeklyMacros {
+                VStack(spacing: 20) {
+                    HStack(spacing: 16) {
+                       MacroCard(name: "Protein", current: macros.protein, target: member.proteinTarget * 7, c: .red)
+                       MacroCard(name: "Carbs", current: macros.carbs, target: member.carbsTarget * 7, c: .yellow)
+                    }
+                    HStack(spacing: 16) {
+                       MacroCard(name: "Fat", current: macros.fat, target: member.fatTarget * 7, c: .orange)
+                       MacroCard(name: "Fibre", current: macros.fibre, target: member.fibreTarget * 7, c: .green)
+                    }
+                }
+                .padding(.top, 10)
+            } else {
+                ProgressView("Loading macros...")
+            }
+        }
+        .padding(.horizontal)
+    }
+       
+    
+    private func macroCards(for meals: [Meal]) -> some View {
+        VStack(spacing: 20) {
+            HStack(spacing: 16) {
+                MacroCard(
+                    name: "Protein",
+                    current: member.dailyProtein(from: meals),
+                    target: member.proteinTarget,
+                    c: .red
+                )
+                MacroCard(
+                    name: "Carbs",
+                    current: member.dailyCarbs(from: meals),
+                    target: member.carbsTarget,
+                    c: .yellow
+                )
+            }
+            HStack(spacing: 16) {
+                MacroCard(
+                    name: "Fat",
+                    current: member.dailyFat(from: meals),
+                    target: member.fatTarget,
+                    c: .orange
+                )
+                MacroCard(
+                    name: "Fibre",
+                    current: member.dailyFibre(from: meals),
+                    target: member.fibreTarget,
+                    c: .green
+                )
+            }
+        }
+        .padding()
+    }
+    
+    // MARK: - Logic delegation
+    private func loadData() async {
+        guard let id = member.id else { return }
+        if selectedTab == "Daily" {
+            await familyVM.loadTodaysMeals(for: id)
         } else {
-            Task { await loadTodaysMeals() }
+            await familyVM.loadWeeklyCalories(for: id)
+            weeklyMacros = await familyVM.loadWeeklyMacros(for: id)
         }
-        }
-    }
-    
-    // MARK: - Firestore Fetch
-    @MainActor
-    private func loadTodaysMeals() async {
-        guard let memberId = member.id else { return }
-        isLoading = true
-        todaysMeals = await familyVM.loadTodaysMeals(for: memberId)
-        isLoading = false
-    }
-    
-    @MainActor
-    private func loadWeeklyCalories() async {
-        guard let memberId = member.id else { return }
-        isLoading = true
-        weeklyCalories = await familyVM.fetchWeeklyCalories(for: memberId)
-        isLoading = false
     }
 }
 
+
+// MARK: - Preview
 #Preview {
     Members_Home(
         member: .constant(FamilyMember(

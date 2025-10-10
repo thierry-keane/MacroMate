@@ -25,10 +25,11 @@ class FamilyViewModel: ObservableObject { // adding members logic
     @Published var waterIntake: [String: Int] = [:]
     @Published var errorMessage:String? = nil
     @Published var isLoading:Bool = false
+    @Published var todaysMeals: [Meal] = []
+    @Published var weeklyCalories: [Int] = Array(repeating: 0, count: 7)
     
     private let db = Firestore.firestore()
-    
-    // TODO: Later, load meals from Firestore into allMeals
+    private let calendar = Calendar.current
     
     /// Load all members exist in firestore for an account id
     /// - Parameter accountId: The accountId to be searched
@@ -394,20 +395,54 @@ class FamilyViewModel: ObservableObject { // adding members logic
         }
     }
     
-    func loadTodaysMeals(for memberId: String) async -> [Meal] {
-        let today = Calendar.current.startOfDay(for: Date())
-        return await fetchMeals(for: memberId, on: today)
+    func loadTodaysMeals(for memberId: String) async {
+        isLoading = true
+        defer { isLoading = false }
+
+        let today = calendar.startOfDay(for: Date())
+        todaysMeals = await fetchMeals(for: memberId, on: today)
     }
     
-    func fetchWeeklyCalories(for memberId: String) async -> [Int] {
+    // MARK: - Load weekly calories (Mon–Sun)
+    func loadWeeklyCalories(for memberId: String) async {
+        isLoading = true
+        defer { isLoading = false }
+
+        let weekStart = calendar.date(from: calendar.dateComponents([.yearForWeekOfYear, .weekOfYear], from: Date()))!
+        var totals = Array(repeating: 0, count: 7)
+
+        for offset in 0..<7 {
+            let day = calendar.date(byAdding: .day, value: offset, to: weekStart)!
+            let dayKey = DateFormatter.localizedString(from: day, dateStyle: .short, timeStyle: .none)
+
+            do {
+                let snapshot = try await db.collection("meals")
+                .whereField("memberId", isEqualTo: memberId)
+                .whereField("dateKey", isEqualTo: dayKey)
+                .getDocuments()
+
+                var totalForDay = 0
+                for doc in snapshot.documents {
+                    let foods = doc.data()["foods"] as? [[String: Any]] ?? []
+                    for food in foods {
+                        totalForDay += food["kcal"] as? Int ?? 0
+                    }
+                }
+                totals[offset] = totalForDay
+            } catch {
+            print("Failed to fetch day \(offset):", error.localizedDescription)
+            }
+        }
+
+        weeklyCalories = totals
+    }
+    
+    func loadWeeklyMacros(for memberId: String) async -> (protein: Int, carbs: Int, fat: Int, fibre: Int) {
         let db = Firestore.firestore()
         let calendar = Calendar.current
+        let weekStart = calendar.date(from: calendar.dateComponents([.yearForWeekOfYear, .weekOfYear], from: Date()))!
         
-        // Find Monday of the current week
-        let today = Date()
-        let weekStart = calendar.date(from: calendar.dateComponents([.yearForWeekOfYear, .weekOfYear], from: today))!
-        
-        var dailyCalories = Array(repeating: 0, count: 7)
+        var totals = (protein: 0, carbs: 0, fat: 0, fibre: 0)
         
         for offset in 0..<7 {
             let day = calendar.date(byAdding: .day, value: offset, to: weekStart)!
@@ -419,21 +454,21 @@ class FamilyViewModel: ObservableObject { // adding members logic
                     .whereField("dateKey", isEqualTo: dayKey)
                     .getDocuments()
                 
-                // Sum all calories in this day
-                var totalForDay = 0
                 for doc in snapshot.documents {
                     let foods = doc.data()["foods"] as? [[String: Any]] ?? []
-                    for food in foods {
-                        totalForDay += food["kcal"] as? Int ?? 0
+                    for f in foods {
+                        totals.protein += f["protein"] as? Int ?? 0
+                        totals.carbs   += f["carbs"] as? Int ?? 0
+                        totals.fat     += f["fat"] as? Int ?? 0
+                        totals.fibre   += f["fibre"] as? Int ?? 0
                     }
                 }
-                dailyCalories[offset] = totalForDay
             } catch {
-                print("Failed to fetch day \(offset):", error.localizedDescription)
+                print("⚠️ Weekly macro fetch failed:", error.localizedDescription)
             }
         }
         
-        return dailyCalories
+        return totals
     }
 
 
