@@ -46,7 +46,8 @@ struct MacroCard: View { // each card view
 struct Members_Home: View {
     @EnvironmentObject var familyVM: FamilyViewModel
     @State private var selectedTab = "Daily"
-    @State private var todaysMeals: [Meal] = []   // 🆕 store fetched meals
+    @State private var todaysMeals: [Meal] = []   // store fetched meals
+    @State private var weeklyCalories: [Int] = Array(repeating: 0, count: 7)
     @Binding var member: FamilyMember
     @State private var isLoading = false
     
@@ -73,7 +74,7 @@ struct Members_Home: View {
                             .padding(.top)
                     } else {
                         WeeklyBarChart(
-                            weeklyData: [1000, 1200, 1500, 2000, 1800, 2200, 1900],
+                            weeklyData: weeklyCalories,
                             maxValue: Double(member.calorieTarget)
                         )
                         .padding()
@@ -105,9 +106,14 @@ struct Members_Home: View {
         .padding(.top, -25)
         .task {
             await loadTodaysMeals()
+            await loadWeeklyCalories()
         }
-        .onAppear {
-            Task { await loadTodaysMeals() }  // refresh every time you open
+        .onChange(of: selectedTab) { newTab in
+        if newTab == "Weekly" {
+            Task { await loadWeeklyCalories() }
+        } else {
+            Task { await loadTodaysMeals() }
+        }
         }
     }
     
@@ -117,6 +123,14 @@ struct Members_Home: View {
         guard let memberId = member.id else { return }
         isLoading = true
         todaysMeals = await familyVM.loadTodaysMeals(for: memberId)
+        isLoading = false
+    }
+    
+    @MainActor
+    private func loadWeeklyCalories() async {
+        guard let memberId = member.id else { return }
+        isLoading = true
+        weeklyCalories = await familyVM.fetchWeeklyCalories(for: memberId)
         isLoading = false
     }
 }

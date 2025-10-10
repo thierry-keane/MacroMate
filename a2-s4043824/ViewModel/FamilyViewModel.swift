@@ -398,6 +398,43 @@ class FamilyViewModel: ObservableObject { // adding members logic
         let today = Calendar.current.startOfDay(for: Date())
         return await fetchMeals(for: memberId, on: today)
     }
+    
+    func fetchWeeklyCalories(for memberId: String) async -> [Int] {
+        let db = Firestore.firestore()
+        let calendar = Calendar.current
+        
+        // Find Monday of the current week
+        let today = Date()
+        let weekStart = calendar.date(from: calendar.dateComponents([.yearForWeekOfYear, .weekOfYear], from: today))!
+        
+        var dailyCalories = Array(repeating: 0, count: 7)
+        
+        for offset in 0..<7 {
+            let day = calendar.date(byAdding: .day, value: offset, to: weekStart)!
+            let dayKey = DateFormatter.localizedString(from: day, dateStyle: .short, timeStyle: .none)
+            
+            do {
+                let snapshot = try await db.collection("meals")
+                    .whereField("memberId", isEqualTo: memberId)
+                    .whereField("dateKey", isEqualTo: dayKey)
+                    .getDocuments()
+                
+                // Sum all calories in this day
+                var totalForDay = 0
+                for doc in snapshot.documents {
+                    let foods = doc.data()["foods"] as? [[String: Any]] ?? []
+                    for food in foods {
+                        totalForDay += food["kcal"] as? Int ?? 0
+                    }
+                }
+                dailyCalories[offset] = totalForDay
+            } catch {
+                print("Failed to fetch day \(offset):", error.localizedDescription)
+            }
+        }
+        
+        return dailyCalories
+    }
 
 
     func weeklyCalories(for memberId: String) -> [Int] {
