@@ -20,6 +20,8 @@ struct FamilyPage: View {
     @EnvironmentObject var foodVM: FoodViewModel
     @EnvironmentObject var authVM: AuthViewModel
     
+    @State private var currentTip: HealthTip = HealthTip.all.randomElement()!
+    
     var body: some View {
         NavigationStack {
             VStack {
@@ -84,27 +86,30 @@ struct FamilyPage: View {
 
                 Spacer()
 
-                // Health tip TODO: RANDOMIZE each time
-                HStack {
-                    Image(systemName: "checkmark")
+                // MARK: - Randomised Health Tip
+                HStack(alignment: .top, spacing: 12) {
+                    Image(systemName: currentTip.icon)
                         .font(.system(size: 24))
-                        .foregroundColor(.black)
-                    VStack(alignment: .leading, spacing: 4){
-                        Text("Don't Skip Breakfast")
+                        .foregroundColor(.blue)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(currentTip.title)
                             .font(.headline)
-                        Text("even a simple smoothie, toast with peanut butter, or yogurt with fruit helps start the day right.")
+                        Text(currentTip.subtitle)
                             .font(.subheadline)
                             .foregroundColor(.secondary)
                     }
-                    .padding(.leading, 29)
-                    
                 }
                 .padding()
                 .background(Color.white)
                 .cornerRadius(12)
-                .shadow(color: Color.black.opacity(0.5), radius: 2, x: 0, y: 1)
+                .shadow(color: Color.black.opacity(0.2), radius: 2, x: 0, y: 1)
                 .padding(.horizontal)
                 .padding(.bottom, 20)
+                .onAppear {
+                    // Refresh the tip each time the view appears
+                    currentTip = HealthTip.all.randomElement()!
+                }
+
 
                 NavigationLink(destination: EditMember(isEditMode: false)) {
                     HStack {
@@ -134,6 +139,19 @@ struct FamilyPage: View {
             }
         }
     }
+}
+
+struct HealthTip {
+    let icon: String
+    let title: String
+    let subtitle: String
+
+    static let all: [HealthTip] = [
+        HealthTip(icon: "sun.max.fill", title: "Don’t Skip Breakfast", subtitle: "Start your day with something light like fruit or yogurt."),
+        HealthTip(icon: "figure.walk", title: "Take Small Walks", subtitle: "Even a 10-minute walk can improve circulation and mood."),
+        HealthTip(icon: "drop.fill", title: "Stay Hydrated", subtitle: "Drink at least 8 glasses of water throughout the day."),
+        HealthTip(icon: "bed.double.fill", title: "Get Enough Sleep", subtitle: "Aim for 7–8 hours of rest for better focus and recovery.")
+    ]
 }
 
 // Preview
