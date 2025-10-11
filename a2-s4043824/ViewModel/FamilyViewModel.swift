@@ -6,6 +6,7 @@
 //
 import SwiftUI
 import FirebaseFirestore
+import FirebaseStorage
 
 /// ViewModel that manages all app logic related to family members and meals.
 ///
@@ -104,20 +105,23 @@ class FamilyViewModel: ObservableObject { // adding members logic
     
     /// Add new ``FamilyMember`` to ``members``
     /// - Parameter member: the member obj to be added
-    func addMember(_ member: FamilyMember) async {
-        self.errorMessage = nil
-        
+    func addMember(_ member: FamilyMember) async -> String? {
         do {
+            // Firestore will assign ID automatically (no .id field set manually)
             let docRef = try await db.collection("familyMembers").addDocument(from: member)
+            
+            // Store in memory only (do NOT write id back to Firestore)
             var savedMember = member
             savedMember.id = docRef.documentID
-
-            self.members.append(savedMember)
-            
+            await MainActor.run { self.members.append(savedMember) }
+            return docRef.documentID
         } catch {
-            self.errorMessage = "Failed to update member: \(error.localizedDescription)"
+            self.errorMessage = "Failed to add member: \(error.localizedDescription)"
+            return nil
         }
     }
+
+
     
     
     /// Handles Member details update.
@@ -527,5 +531,23 @@ class FamilyViewModel: ObservableObject { // adding members logic
 
 }
 
-    
+extension FamilyViewModel {
+
+    func uploadMemberImageAsBase64(_ image: UIImage, for memberId: String) async {
+        guard let imageData = image.jpegData(compressionQuality: 0.3) else { return }
+        let base64String = imageData.base64EncodedString()
+        
+        do {
+            try await db.collection("familyMembers").document(memberId).updateData([
+                "imageBase64": base64String
+            ])
+            print("✅ Image saved as Base64 in Firestore.")
+        } catch {
+            print("❌ Failed to save Base64 image:", error.localizedDescription)
+        }
+    }
+
+
+}
+
 

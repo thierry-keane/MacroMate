@@ -5,7 +5,6 @@
 //  Created by Thierry Keane on 27/8/2025.
 //
 
-
 import SwiftUI
 
 /// Landing page after login / signing up, Displaying lists of family members.
@@ -20,12 +19,14 @@ struct FamilyPage: View {
     @EnvironmentObject var foodVM: FoodViewModel
     @EnvironmentObject var authVM: AuthViewModel
     
+    @State private var isAddingMember = false
+    @State private var editingMember: FamilyMember? = nil
     @State private var currentTip: HealthTip = HealthTip.all.randomElement()!
     
     var body: some View {
         NavigationStack {
             VStack {
-                // Title
+                // MARK: - Title
                 HStack {
                     Text("Family Member")
                         .font(.title)
@@ -34,103 +35,46 @@ struct FamilyPage: View {
                     Spacer()
                 }
                 .padding(.horizontal)
-
-                // Scrollable Member List
+                
+                // MARK: - Scrollable Member List
                 ScrollView {
                     VStack(spacing: 16) {
                         ForEach($familyVM.members) { $member in
-                            HStack {
-                                // Entire row is tappable
-                                // TODO Implement Member Details page
-                                NavigationLink(destination: MainTabView(member: $member)
-                                    .environmentObject(familyVM)
-                                    .environmentObject(foodVM)
-                                    .environmentObject(authVM)) {
-                                    HStack {
-                                        Circle()
-                                            .fill(Color.purple.opacity(0.2))
-                                            .frame(width: 50, height: 50)
-                                            .overlay(
-                                                Text(String(member.firstName.prefix(1)))
-                                                    .font(.headline)
-                                                    .foregroundColor(.purple)
-                                            )
-
-                                        Text("\(member.firstName) \(member.lastName)")
-                                            .font(.headline)
-                                            .foregroundColor(.black)
-
-                                        Spacer()
-                                    }
-                                }
-                                .buttonStyle(PlainButtonStyle())
-
-                                NavigationLink(destination: EditMember(isEditMode: true, existingMember: member)
-                                    .environmentObject(familyVM)
-                                    ){
-                                    Image(systemName: "pencil")
-                                        .foregroundColor(.gray)
-                                        .padding(10)
-                                }
+                            MemberRow(member: $member) {
+                                editingMember = member
                             }
-                            .padding(.vertical, 8)
-                            .padding(.horizontal)
-                            .background(Color.white)
-                            .cornerRadius(12)
-                            .shadow(color: Color.black.opacity(0.25), radius: 3, x: 0, y: 1)
                         }
-
                     }
                     .padding()
                 }
-
+                
                 Spacer()
-
+                
                 // MARK: - Randomised Health Tip
-                HStack(alignment: .top, spacing: 12) {
-                    Image(systemName: currentTip.icon)
-                        .font(.system(size: 24))
-                        .foregroundColor(.blue)
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(currentTip.title)
-                            .font(.headline)
-                        Text(currentTip.subtitle)
-                            .font(.subheadline)
-                            .foregroundColor(.secondary)
+                TipCard(currentTip: $currentTip)
+                    .padding(.horizontal)
+                    .padding(.bottom, 20)
+                    .onAppear {
+                        currentTip = HealthTip.all.randomElement()!
                     }
-                }
-                .padding()
-                .background(Color.white)
-                .cornerRadius(12)
-                .shadow(color: Color.black.opacity(0.2), radius: 2, x: 0, y: 1)
-                .padding(.horizontal)
-                .padding(.bottom, 20)
-                .onAppear {
-                    // Refresh the tip each time the view appears
-                    currentTip = HealthTip.all.randomElement()!
-                }
-
-
-                NavigationLink(destination: EditMember(isEditMode: false)) {
+                
+                // MARK: - Add Member Button
+                Button {
+                    isAddingMember = true
+                } label: {
                     HStack {
                         Image(systemName: "plus")
                             .foregroundColor(.white)
-                            
                         Text("Add new member")
                             .font(.headline)
                             .foregroundColor(.white)
                     }
                     .frame(maxWidth: .infinity)
-                    .font(.system(size: 18, weight: .semibold))
                     .padding()
                     .background(Color.blue)
-                    .foregroundColor(.white)
                     .cornerRadius(12)
-                    .padding(5)
+                    .padding(.horizontal)
                 }
-                .padding(.vertical, 10)
-                .padding(.horizontal)
-                
             }
             .task {
                 if let accountId = authVM.userId {
@@ -138,10 +82,112 @@ struct FamilyPage: View {
                     familyVM.resetHydrationIfNeeded()
                 }
             }
+            // MARK: - Navigation Destinations
+            .navigationDestination(isPresented: $isAddingMember) {
+                EditMember(isEditMode: false)
+                    .environmentObject(familyVM)
+                    .environmentObject(authVM)
+            }
+            .navigationDestination(item: $editingMember) { member in
+                EditMember(isEditMode: true, existingMember: member)
+                    .environmentObject(familyVM)
+                    .environmentObject(authVM)
+            }
         }
     }
 }
 
+// MARK: - Subviews
+
+/// Displays a single member row with name, avatar, and edit button.
+struct MemberRow: View {
+    @Binding var member: FamilyMember
+    var onEdit: () -> Void
+    
+    var body: some View {
+        HStack {
+            NavigationLink(destination:
+                MainTabView(member: $member)
+                    .environmentObject(FamilyViewModel())
+                    .environmentObject(FoodViewModel())
+                    .environmentObject(AuthViewModel())
+            ) {
+                HStack {
+                    // MARK: - Member Image
+                    if let base64 = member.imageBase64,
+                       let data = Data(base64Encoded: base64),
+                       let uiImage = UIImage(data: data) {
+                        Image(uiImage: uiImage)
+                            .resizable()
+                            .scaledToFill()
+                            .frame(width: 50, height: 50)
+                            .clipShape(Circle())
+                            .overlay(Circle().stroke(Color.blue, lineWidth: 1.5))
+                    } else {
+                        // Default placeholder
+                        Circle()
+                            .fill(Color.purple.opacity(0.2))
+                            .frame(width: 50, height: 50)
+                            .overlay(
+                                Text(String(member.firstName.prefix(1)))
+                                    .font(.headline)
+                                    .foregroundColor(.purple)
+                            )
+
+                    }
+
+                    // MARK: - Name
+                    Text("\(member.firstName) \(member.lastName)")
+                        .font(.headline)
+                        .foregroundColor(.black)
+                        .lineLimit(1)
+                        .padding(.leading, 4)
+
+                    Spacer()
+                }
+            }
+            .buttonStyle(PlainButtonStyle())
+
+            Button(action: onEdit) {
+                Image(systemName: "pencil")
+                    .foregroundColor(.gray)
+                    .padding(10)
+            }
+        }
+        .padding(.vertical, 8)
+        .padding(.horizontal)
+        .background(Color.white)
+        .cornerRadius(12)
+        .shadow(color: Color.black.opacity(0.25), radius: 3, x: 0, y: 1)
+    }
+}
+
+
+/// Displays a health tip card at the bottom of the page.
+struct TipCard: View {
+    @Binding var currentTip: HealthTip
+    
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: currentTip.icon)
+                .font(.system(size: 24))
+                .foregroundColor(.blue)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(currentTip.title)
+                    .font(.headline)
+                Text(currentTip.subtitle)
+                    .font(.subheadline)
+                    .foregroundColor(.secondary)
+            }
+        }
+        .padding()
+        .background(Color.white)
+        .cornerRadius(12)
+        .shadow(color: Color.black.opacity(0.2), radius: 2, x: 0, y: 1)
+    }
+}
+
+// MARK: - Health Tip Model
 struct HealthTip {
     let icon: String
     let title: String
@@ -155,11 +201,10 @@ struct HealthTip {
     ]
 }
 
-// Preview
+// MARK: - Preview
 #Preview {
     FamilyPage()
         .environmentObject(FamilyViewModel())
         .environmentObject(FoodViewModel())
         .environmentObject(AuthViewModel())
 }
-

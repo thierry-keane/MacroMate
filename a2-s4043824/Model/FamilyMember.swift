@@ -20,7 +20,7 @@ import FirebaseFirestore
 /// - ``birthDate``: Used to calculate age.
 /// - Computed properties (calorieTarget, proteinTarget, etc.) provide recommended nutrition goals.
 ///
-struct FamilyMember: Identifiable, Codable {
+struct FamilyMember: Identifiable, Codable, Hashable {
     @DocumentID var id: String? // Firestore handles document ID
     
     var accountId: String
@@ -30,10 +30,11 @@ struct FamilyMember: Identifiable, Codable {
     var weight: Int
     var gender: Gender
     var birthDate: Date
+    var imageBase64: String? = nil
 }
 
 
-enum Gender: String, CaseIterable, Codable {
+enum Gender: String, CaseIterable, Codable, Hashable{
     case Male
     case Female
 }

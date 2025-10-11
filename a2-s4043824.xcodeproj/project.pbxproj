@@ -34,6 +34,7 @@
 		8695D0672E855C2000A4B825 /* MainTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8695D0492E855C2000A4B825 /* MainTabView.swift */; };
 		8695D0682E855C2000A4B825 /* LandingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8695D0472E855C2000A4B825 /* LandingView.swift */; };
 		8695D06A2E855C2000A4B825 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 8695D0552E855C2000A4B825 /* Assets.xcassets */; };
+		86BB54702E9A47BC005E2572 /* FirebaseStorage in Frameworks */ = {isa = PBXBuildFile; productRef = 86BB546F2E9A47BC005E2572 /* FirebaseStorage */; };
 		86C713ED2E96C5C500F41934 /* MembersPlannerHeader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86C713EC2E96C5BD00F41934 /* MembersPlannerHeader.swift */; };
 		86C713EF2E97703200F41934 /* AddMealView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86C713EE2E97702E00F41934 /* AddMealView.swift */; };
 		86C713F32E97707200F41934 /* FoodSelectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86C713F22E97706F00F41934 /* FoodSelectionView.swift */; };
@@ -103,6 +104,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				8678843F2E85A97B00862709 /* FirebaseCore in Frameworks */,
+				86BB54702E9A47BC005E2572 /* FirebaseStorage in Frameworks */,
 				8678843D2E85A97B00862709 /* FirebaseAuth in Frameworks */,
 				867884412E85A97B00862709 /* FirebaseFirestore in Frameworks */,
 			);
@@ -115,6 +117,7 @@
 			isa = PBXGroup;
 			children = (
 				8695D0562E855C2000A4B825 /* a2-s4043824 */,
+				86BB546E2E9A47BC005E2572 /* Frameworks */,
 				865A8E992E5CE56A00225043 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -194,6 +197,13 @@
 			path = "a2-s4043824";
 			sourceTree = "<group>";
 		};
+		86BB546E2E9A47BC005E2572 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -218,6 +228,7 @@
 				8678843C2E85A97B00862709 /* FirebaseAuth */,
 				8678843E2E85A97B00862709 /* FirebaseCore */,
 				867884402E85A97B00862709 /* FirebaseFirestore */,
+				86BB546F2E9A47BC005E2572 /* FirebaseStorage */,
 			);
 			productName = "a2-s4043824";
 			productReference = 865A8E982E5CE56A00225043 /* a2-s4043824.app */;
@@ -444,6 +455,9 @@
 				DEVELOPMENT_TEAM = K4J73TDLTA;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "a2-s4043824/Info.plist";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Camera is needed for taking pictures";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "This app requires access to your photo library to choose member photos.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -473,6 +487,9 @@
 				DEVELOPMENT_TEAM = K4J73TDLTA;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "a2-s4043824/Info.plist";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Camera is needed for taking pictures";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "This app requires access to your photo library to choose member photos.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -541,6 +558,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 8678843B2E85A97B00862709 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
 			productName = FirebaseFirestore;
+		};
+		86BB546F2E9A47BC005E2572 /* FirebaseStorage */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 8678843B2E85A97B00862709 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseStorage;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

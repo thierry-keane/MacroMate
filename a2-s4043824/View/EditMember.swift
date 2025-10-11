@@ -1,5 +1,5 @@
 //
-//  Add Member.swift
+//  EditMember.swift
 //  a1-s4043824
 //
 //  Created by Thierry Keane on 27/8/2025.
@@ -8,18 +8,15 @@
 import SwiftUI
 
 ///
-/// View page that display adding member / edit member page
-/// calls ``updateMember``  and ``addMember`` from ``FamilyViewModel`` to either add or update member.
-/// ### Overview
-/// - Displays text field for each variable for ``FamilyMember``
-/// - Delete button to delete specific member  use ``FamilyViewModel``'s deleteMember
-
+/// View page that displays adding/editing a member.
+/// Calls `updateMember` and `addMember` from `FamilyViewModel` to either add or update a member.
+///
 struct EditMember: View {
     @EnvironmentObject var familyVM: FamilyViewModel
     @EnvironmentObject var authVM: AuthViewModel
     @Environment(\.dismiss) var dismiss
     
-    //State variables for form fields
+    // MARK: - Form Fields
     @State private var firstName = ""
     @State private var lastName = ""
     @State private var height = ""
@@ -27,13 +24,15 @@ struct EditMember: View {
     @State private var birthDate = Date()
     @State private var gender: Gender = .Male
     
+    // MARK: - Image Picker
+    @State private var selectedImage: UIImage? = nil
+    @State private var showImagePicker = false
+    @State private var useCamera = false
+    
     var isEditMode: Bool = false
     var existingMember: FamilyMember?
     
-    /// Check if user is editing member or adding new member
-    /// - Parameters:
-    ///   - isEditMode: if true, user is editing existing ``FamilyMember``, if false user is adding new member.
-    ///   - existingMember: Exisiting ``FamilyMember`` object to be edited.
+    // MARK: - Initializer
     init(isEditMode: Bool = false, existingMember: FamilyMember? = nil) {
         self.isEditMode = isEditMode
         self.existingMember = existingMember
@@ -48,43 +47,59 @@ struct EditMember: View {
         }
     }
     
+    // MARK: - Body
     var body: some View {
-        ScrollView{
+        ScrollView {
             VStack(spacing: 15) {
                 
-                // New Member photo (Implement later)
-                VStack(spacing: 8){
-                    if isEditMode, let member = existingMember {
-                        // Purple circle with prefix
-                        Circle()
-                            .fill(Color.purple.opacity(0.2))
-                            .frame(width: 70, height: 70)
-                            .overlay(
-                                Text(String(member.firstName.prefix(1)))
-                                    .font(.title)
-                                    .foregroundColor(.purple)
-                            )
+                // MARK: - Member Photo
+                VStack(spacing: 8) {
+                    if let image = selectedImage {
+                        Image(uiImage: image)
+                            .resizable()
+                            .scaledToFill()
+                            .frame(width: 100, height: 100)
+                            .clipShape(Circle())
+                            .overlay(Circle().stroke(Color.purple, lineWidth: 2))
+                    } else if let base64 = existingMember?.imageBase64,
+                              let data = Data(base64Encoded: base64),
+                              let uiImage = UIImage(data: data) {
+                        Image(uiImage: uiImage)
+                            .resizable()
+                            .scaledToFill()
+                            .frame(width: 100, height: 100)
+                            .clipShape(Circle())
                     } else {
-                        // Default person icon for new member
-                        Image(systemName: "person")
+                        Image(systemName: "person.crop.circle.fill")
                             .resizable()
                             .scaledToFit()
-                            .frame(maxWidth: 50, maxHeight: 50)
+                            .frame(width: 100, height: 100)
                             .foregroundColor(.gray.opacity(0.5))
-                            .padding()
-                        
+                    }
+
+
+                    HStack {
+                        Button("Upload from Library") {
+                            useCamera = false
+                            showImagePicker = true
                         }
-                    NavigationLink(destination: Text("Upload Photos(to be implemented)")
-                        .navigationTitle("Upload Photo")){
-                            Text("Upload Photo")
-                                .font(.caption)
-                                .foregroundColor(.blue)
+                        .buttonStyle(.bordered)
+                        
+                        Button("Take Photo") {
+                            useCamera = true
+                            showImagePicker = true
+                        }
+                        .buttonStyle(.bordered)
+                    }
+                }
+                .sheet(isPresented: $showImagePicker) {
+                    ImagePicker(sourceType: useCamera ? .camera : .photoLibrary) { image in
+                        selectedImage = image
                     }
                 }
                 .padding(.top, 5)
                 
-                
-                //Form Fields
+                // MARK: - Form Fields
                 Group{
                     //First Name
                     VStack(alignment: .leading, spacing: 4){
@@ -182,45 +197,13 @@ struct EditMember: View {
                         }
                     }
                 }
-                    
+                
                 Spacer()
                 
-                //confirm button
-                Button(action: {
-                    // save logic
-                    guard let h = Int(height), let w = Int(weight) else { return }
-                    Task{
-                        if isEditMode, let member = existingMember{ // modify member
-                            // Update member
-                            let updated = FamilyMember(
-                                id: member.id,
-                                accountId: member.accountId,
-                                firstName: firstName,
-                                lastName: lastName,
-                                height: h,
-                                weight: w,
-                                gender: gender,
-                                birthDate: birthDate
-                            )
-                            await familyVM.updateMember(updated)
-                            
-                        } else{
-                            if let accountId = authVM.userId {
-                                let newMember = FamilyMember(
-                                    accountId: accountId,
-                                    firstName: firstName,
-                                    lastName: lastName,
-                                    height: h,
-                                    weight: w,
-                                    gender: gender,
-                                    birthDate: birthDate
-                                )
-                                await familyVM.addMember(newMember)
-                            }
-                        }
-                        dismiss()
-                    }
-                }){
+                // MARK: - Confirm Button
+                Button {
+                    Task { await saveMember() }
+                } label: {
                     Text(isEditMode ? "Update" : "Add Member")
                         .frame(maxWidth: .infinity)
                         .font(.system(size: 18, weight: .semibold))
@@ -235,13 +218,13 @@ struct EditMember: View {
             .padding(25)
         }
         .navigationBarBackButtonHidden(true)
-        .navigationTitle("")
+        .navigationTitle(isEditMode ? "Edit Member" : "Add Member")
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar{
-            ToolbarItem(placement: .navigationBarLeading){
-                Button(action: {
+        .toolbar {
+            ToolbarItem(placement: .navigationBarLeading) {
+                Button {
                     dismiss()
-                }){
+                } label: {
                     Image(systemName: "chevron.left")
                         .font(.system(size: 18, weight: .medium))
                         .foregroundColor(.black)
@@ -251,7 +234,7 @@ struct EditMember: View {
             if isEditMode, let member = existingMember {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button(role: .destructive) {
-                        Task{
+                        Task {
                             await familyVM.deleteMember(member)
                             dismiss()
                         }
@@ -265,6 +248,63 @@ struct EditMember: View {
             }
         }
     }
+    
+    // MARK: - Helper Function
+    @MainActor
+    private func saveMember() async {
+        guard let h = Int(height), let w = Int(weight) else { return }
+
+        if isEditMode, let member = existingMember, let memberId = member.id {
+            // Update existing member
+            var updated = member
+            updated.firstName = firstName
+            updated.lastName = lastName
+            updated.height = h
+            updated.weight = w
+            updated.gender = gender
+            updated.birthDate = birthDate
+
+            // Update Firestore fields
+            await familyVM.updateMember(updated)
+
+            // If a new image is selected, overwrite the Base64 image
+            if let image = selectedImage {
+                Task.detached{
+                    await familyVM.uploadMemberImageAsBase64(image, for: memberId)
+                }
+            }
+
+            // Dismiss immediately after update
+            dismiss()
+            return
+
+        } else if let accountId = authVM.userId {
+            // Create new member (Add)
+            let newMember = FamilyMember(
+                accountId: accountId,
+                firstName: firstName,
+                lastName: lastName,
+                height: h,
+                weight: w,
+                gender: gender,
+                birthDate: birthDate
+            )
+
+            if let newId = await familyVM.addMember(newMember) {
+                if let image = selectedImage {
+                    Task.detached{
+                        await familyVM.uploadMemberImageAsBase64(image, for: newId)
+                    }
+                }
+            }
+
+            // Dismiss after creation
+            dismiss()
+        }
+    }
+
+
+
 }
 
 #Preview {
@@ -272,3 +312,4 @@ struct EditMember: View {
         .environmentObject(FamilyViewModel())
         .environmentObject(AuthViewModel())
 }
+
