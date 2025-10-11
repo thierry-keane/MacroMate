@@ -326,8 +326,14 @@ class FamilyViewModel: ObservableObject { // adding members logic
         let dayKey = DateFormatter.localizedString(from: date, dateStyle: .short, timeStyle: .none)
 
         do {
-            // Scale template’s foods if they contain portions
-            let foodsArray: [[String: Any]] = templateMeal.foods.map { food in
+            // Find existing planner meal
+            let snapshot = try await db.collection("meals")
+                .whereField("memberId", isEqualTo: member.id ?? "")
+                .whereField("dateKey", isEqualTo: dayKey)
+                .whereField("mealType", isEqualTo: mealType.rawValue)
+                .getDocuments()
+
+            let templateFoods = templateMeal.foods.map { food in
                 [
                     "foodName": food.foodName,
                     "kcal": food.kcal,
@@ -340,22 +346,30 @@ class FamilyViewModel: ObservableObject { // adding members logic
                 ]
             }
 
-            // Create new planner meal for that date
-            let newMeal: [String: Any] = [
-                "memberId": member.id ?? "",
-                "mealType": mealType.rawValue,
-                "date": Timestamp(date: date),
-                "dateKey": dayKey,
-                "foods": foodsArray,
-                "isTemplate": false
-            ]
-
-            try await db.collection("meals").addDocument(data: newMeal)
-            print("Added template meal '\(templateMeal.name ?? "")' to planner.")
+            if let doc = snapshot.documents.first {
+                //  Merge with existing foods
+                var existingFoods = doc.data()["foods"] as? [[String: Any]] ?? []
+                existingFoods.append(contentsOf: templateFoods)
+                try await db.collection("meals").document(doc.documentID).updateData(["foods": existingFoods])
+                print("Merged template foods into existing \(mealType.rawValue) meal.")
+            } else {
+                // 🆕 Create new meal
+                let newMeal: [String: Any] = [
+                    "memberId": member.id ?? "",
+                    "mealType": mealType.rawValue,
+                    "date": Timestamp(date: date),
+                    "dateKey": dayKey,
+                    "foods": templateFoods,
+                    "isTemplate": false
+                ]
+                try await db.collection("meals").addDocument(data: newMeal)
+                print("Created new meal with template foods.")
+            }
         } catch {
             print("Failed to add template meal:", error.localizedDescription)
         }
     }
+
     
     func removeFoodFromPlanner(for member: FamilyMember, mealType: MealType, date: Date, food: FoodItem) async {
         let db = Firestore.firestore()
