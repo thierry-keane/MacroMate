@@ -135,6 +135,7 @@ struct FamilyPage: View {
             .task {
                 if let accountId = authVM.userId {
                     await familyVM.loadMembers(for: accountId)
+                    familyVM.resetHydrationIfNeeded()
                 }
             }
         }

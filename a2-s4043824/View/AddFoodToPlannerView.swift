@@ -27,7 +27,6 @@ struct AddFoodToPlannerView: View{
     
     var body: some View{
         VStack(alignment: .leading, spacing: 16){
-            
             HStack(spacing: 15){
                 Button(action: {
                     dismiss()
@@ -136,8 +135,6 @@ struct AddFoodToPlannerView: View{
                 .shadow(radius: 2)
                 .transition(.move(edge: .bottom))
             }
-
-            
         }
     }
 }

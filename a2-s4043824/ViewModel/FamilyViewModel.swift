@@ -482,29 +482,11 @@ class FamilyViewModel: ObservableObject { // adding members logic
                     }
                 }
             } catch {
-                print("⚠️ Weekly macro fetch failed:", error.localizedDescription)
+                print("Weekly macro fetch failed:", error.localizedDescription)
             }
         }
         
         return totals
-    }
-
-
-    func weeklyCalories(for memberId: String) -> [Int] {
-        let calendar = Calendar.current
-        var result: [Int] = []
-
-        for i in 0..<7 {
-            if let date = calendar.date(byAdding: .day, value: -i, to: Date()) {
-                let dayMeals = allMeals.filter {
-                    $0.memberId == memberId &&
-                    calendar.isDate($0.date ?? Date(), inSameDayAs: date)
-                }
-                let total = dayMeals.reduce(0) { $0 + $1.totalCalories }
-                result.insert(total, at: 0) // keep chronological order
-            }
-        }
-        return result
     }
     
     // Increment water
@@ -516,20 +498,34 @@ class FamilyViewModel: ObservableObject { // adding members logic
            }
        }
 
-       // Reset water (e.g., at midnight if you want)
-       func resetWater(for member: FamilyMember) {
-           guard let id = member.id else { return }
-           waterIntake[id] = 0
-       }
     
+    // MARK: - Hydration daily reset
+    func resetHydrationIfNeeded() {
+        let defaults = UserDefaults.standard
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: Date())
+        
+        // Retrieve last reset date
+        let lastReset = defaults.object(forKey: "lastHydrationReset") as? Date ?? .distantPast
+        
+        // If it's a new day, reset all members' hydration
+        if !calendar.isDate(today, inSameDayAs: lastReset) {
+            for member in members {
+                if let id = member.id {
+                    waterIntake[id] = 0
+                }
+            }
+            defaults.set(today, forKey: "lastHydrationReset")
+            print("Hydration reset for new day \(today)")
+        }
+    }
     
-}
-
-extension FamilyViewModel {
     func getMeals(for memberId: String) -> [Meal] {
         // Later: fetch from Firestore
         return allMeals.filter { $0.memberId == memberId }
     }
+
 }
+
     
 

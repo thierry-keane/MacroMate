@@ -34,12 +34,14 @@ struct MealSection: View {
             // Foods
             if let foods = meal?.foods, !foods.isEmpty {
                 ForEach(foods) { food in
-                    FoodRow(food: food, showDelete: true) {
-                        withAnimation(.easeInOut(duration: 0.25)) {
-                            deleteFood(food)
+                    NavigationLink(destination: Food_Details(food: food)){
+                        FoodRow(food: food, showDelete: true) {
+                            withAnimation(.easeInOut(duration: 0.25)) {
+                                deleteFood(food)
+                            }
                         }
+                        .transition(.move(edge: .trailing).combined(with: .opacity))
                     }
-                    .transition(.move(edge: .trailing).combined(with: .opacity))
                 }
                 .padding(.horizontal, 8)
             } 
