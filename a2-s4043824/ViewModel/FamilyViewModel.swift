@@ -407,7 +407,9 @@ class FamilyViewModel: ObservableObject { // adding members logic
     func loadWeeklyCalories(for memberId: String) async {
         isLoading = true
         defer { isLoading = false }
-
+        
+        var calendar = Calendar.current
+        calendar.firstWeekday = 2 // Monday
         let weekStart = calendar.date(from: calendar.dateComponents([.yearForWeekOfYear, .weekOfYear], from: Date()))!
         var totals = Array(repeating: 0, count: 7)
 
@@ -439,8 +441,10 @@ class FamilyViewModel: ObservableObject { // adding members logic
     
     func loadWeeklyMacros(for memberId: String) async -> (protein: Int, carbs: Int, fat: Int, fibre: Int) {
         let db = Firestore.firestore()
-        let calendar = Calendar.current
+        var calendar = Calendar.current
+        calendar.firstWeekday = 2 // Monday
         let weekStart = calendar.date(from: calendar.dateComponents([.yearForWeekOfYear, .weekOfYear], from: Date()))!
+
         
         var totals = (protein: 0, carbs: 0, fat: 0, fibre: 0)
         
