@@ -51,8 +51,7 @@ struct Members_Home: View {
     
     var body: some View {
         VStack {
-            Spacer()
-            
+        
             // Tab selector
             TabSelector(tabs: ["Daily", "Weekly"], selectedTab: $selectedTab)
             

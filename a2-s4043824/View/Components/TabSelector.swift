@@ -29,6 +29,6 @@ struct TabSelector: View {
         .cornerRadius(25)
         .padding(.horizontal)
         .frame(maxWidth: .infinity)
-        .padding(.top, 15)
+        .padding(.top, 3)
     }
 }

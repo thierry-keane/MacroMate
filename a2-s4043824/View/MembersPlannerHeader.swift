@@ -33,11 +33,10 @@ struct MembersPlannerHeader: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .center)
-        .padding(11)
+        .padding(10)
         .background(Color.gray.opacity(0.1))
         .cornerRadius(25)
         .padding(.horizontal)
-        .padding(.top, 15)
     }
 
     private func shortWeekday(for date: Date) -> String {
