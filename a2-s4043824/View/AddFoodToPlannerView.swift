@@ -125,6 +125,10 @@ struct AddFoodToPlannerView: View{
                                 .bold()
                         }
                         .frame(maxWidth: .infinity)
+                        .font(.system(size: 18, weight: .semibold))
+                        .background(Color.blue)
+                        .cornerRadius(12)
+                        .padding(5)
                     }
                     .buttonStyle(.borderedProminent)
                     .tint(.blue)
