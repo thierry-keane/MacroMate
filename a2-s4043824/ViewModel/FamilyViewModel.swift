@@ -146,11 +146,31 @@ class FamilyViewModel: ObservableObject { // adding members logic
     func deleteMember(_ member: FamilyMember) async {
         guard let id = member.id else { return }
         self.errorMessage = nil
+
         do {
+            // 1️⃣ Delete all meals belonging to this member
+            let mealsSnapshot = try await db.collection("meals")
+                .whereField("memberId", isEqualTo: id)
+                .getDocuments()
+
+            for doc in mealsSnapshot.documents {
+                try await db.collection("meals").document(doc.documentID).delete()
+            }
+            print("✅ Deleted \(mealsSnapshot.documents.count) meals for member \(id)")
+
+            // 2️⃣ Delete the member itself
             try await db.collection("familyMembers").document(id).delete()
-            self.members.removeAll { $0.id == id }
+
+            // 3️⃣ Update local state
+            await MainActor.run {
+                self.members.removeAll { $0.id == id }
+            }
+
+            print("✅ Member \(id) deleted successfully.")
+
         } catch {
-            self.errorMessage = " Failed to delete member: \(error.localizedDescription)"
+            self.errorMessage = "Failed to delete member and their meals: \(error.localizedDescription)"
+            print("❌ \(self.errorMessage!)")
         }
     }
     
