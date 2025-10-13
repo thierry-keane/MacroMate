@@ -102,46 +102,6 @@ struct Members_Home: View {
         .padding(.horizontal)
     }
     
-    struct MacroCard: View { // each card view
-        var name: String
-        var current: Int
-        var target: Int
-        var c: Color
-        var iconName:String
-        
-        var body: some View {
-            VStack(alignment: .leading) {
-                HStack{
-                    Image(systemName: iconName)
-                        .font(.title3)
-                        .foregroundColor(.white.opacity(0.9))
-                    Text(name)
-                        .font(.headline)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                
-                Spacer()
-                
-                ProgressView(value: Double(current), total: Double(target))
-                    .tint(.white)
-                    .scaleEffect(x: 1, y: 1.4, anchor: .center)
-                    .padding(.vertical, 4)
-                
-                Text("\(current) / \(target)g")
-                    .font(.system(size: 18, weight: .medium))
-                    .frame(maxWidth: .infinity, alignment: .center)
-                
-                Spacer()
-            }
-            .padding()
-            .frame(maxWidth: .infinity)
-            .frame(minHeight: 120)
-            .background(c)
-            .cornerRadius(20)
-            .shadow(color: Color.black.opacity(0.2), radius: 3, x: 0, y: 1)
-        }
-    }
-    
     private func macroCards(for meals: [Meal]) -> some View {
         VStack(spacing: 20) {
             HStack(spacing: 16) {
