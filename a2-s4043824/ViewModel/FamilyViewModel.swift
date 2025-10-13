@@ -56,7 +56,33 @@ class FamilyViewModel: ObservableObject { // adding members logic
         }
     }
     
-    @MainActor
+    func validateMemberInput(firstName: String, lastName: String, height: String, weight: String, birthDate: Date) -> String? {
+        // Name check
+        if firstName.trimmingCharacters(in: .whitespaces).isEmpty ||
+           lastName.trimmingCharacters(in: .whitespaces).isEmpty {
+            return "First and last name cannot be empty."
+        }
+
+        // Numeric check
+        guard let h = Int(height), (50...250).contains(h) else {
+            return "Height must be between 50–250 cm."
+        }
+        guard let w = Int(weight), (20...250).contains(w) else {
+            return "Weight must be between 20–250 kg."
+        }
+
+        // Birthdate check
+        if birthDate > Date() {
+            return "Birth date cannot be in the future."
+        }
+        let age = Calendar.current.dateComponents([.year], from: birthDate, to: Date()).year ?? 0
+        if age < 5 {
+            return "Member must be at least 5 years old."
+        }
+
+        return nil //  valid
+    }
+    
     func fetchMeals(for memberId: String, on date: Date) async -> [Meal] {
         let db = Firestore.firestore()
         let dayKey = DateFormatter.localizedString(from: date, dateStyle: .short, timeStyle: .none)

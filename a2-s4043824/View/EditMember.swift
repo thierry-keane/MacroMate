@@ -56,7 +56,14 @@ struct EditMember: View {
                     height: $height,
                     weight: $weight
                 )
-
+                
+                if let error = familyVM.errorMessage {
+                    Text(error)
+                        .foregroundColor(.red)
+                        .font(.subheadline)
+                        .padding(.horizontal)
+                }
+                
                 ConfirmButton(isEditMode: isEditMode) {
                     Task { await saveMember() }
                 }
@@ -94,6 +101,17 @@ struct EditMember: View {
     // MARK: - Save Logic
     @MainActor
     private func saveMember() async {
+        
+        if let error = familyVM.validateMemberInput(
+            firstName: firstName,
+            lastName: lastName,
+            height: height,
+            weight: weight,
+            birthDate: birthDate
+        ) {
+            familyVM.errorMessage = error
+            return
+        }
         guard let h = Int(height), let w = Int(weight) else { return }
 
         if isEditMode, let member = existingMember, let memberId = member.id {
