@@ -36,6 +36,15 @@ struct FamilyPage: View {
                 }
                 .padding(.horizontal)
                 
+                if familyVM.members.isEmpty {
+                    Text("You don't have any family members yet. Add one by tapping the '+' button below.")
+                        .font(.caption)
+                        .fontWeight(.medium)
+                        .foregroundColor(.secondary)
+                        .padding(.top, 20)
+                }
+                    
+                
                 // MARK: - Scrollable Member List
                 ScrollView {
                     VStack(spacing: 16) {
