@@ -12,6 +12,11 @@ struct CircularProgressView: View {
     var progress: Double
     @State private var animatedProgress: Double = 0
     
+    /// Clamp progress between 0 and 1 to avoid out-of-bounds warnings
+    private var safeProgress: Double {
+        min(max(progress, 0), 1)
+    }
+    
     var body: some View {
         ZStack {
             // Background ring
@@ -21,7 +26,12 @@ struct CircularProgressView: View {
             // Animated progress ring
             Circle()
                 .trim(from: 0, to: animatedProgress)
-                .stroke(Color.blue, style: StrokeStyle(lineWidth: 12, lineCap: .round))
+                .stroke(
+                    LinearGradient(colors: [.blue, .cyan],
+                                   startPoint: .bottom,
+                                   endPoint: .top),
+                    style: StrokeStyle(lineWidth: 12, lineCap: .round)
+                )
                 .rotationEffect(.degrees(-90))
                 .animation(.easeOut(duration: 1.0), value: animatedProgress)
             
@@ -34,7 +44,7 @@ struct CircularProgressView: View {
         .onAppear {
             animatedProgress = 0
             withAnimation(.easeOut(duration: 1.0)) {
-                animatedProgress = progress
+                animatedProgress = safeProgress
             }
         }
     }

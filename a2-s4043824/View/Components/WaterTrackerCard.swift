@@ -45,7 +45,7 @@ struct WaterTrackerCard: View {
                     .tint(.blue)
                     .scaleEffect(x: 1, y: 2)
                     .padding(.horizontal, 25)
-                    .animation(.spring(response: 0.3), value: hydrationLevel)
+                    .animation(.spring(response: 0.25, dampingFraction: 0.8), value: hydrationLevel)
                     .shadow(color: .blue.opacity(0.1), radius: 1, y: 1)
             }
             
@@ -69,7 +69,11 @@ struct WaterTrackerCard: View {
         .gesture(customGesture)
         .onAppear {
             familyVM.resetHydrationIfNeeded()
-            hydrationLevel = currentLevel
+            if let id = member.id {
+                let saved = UserDefaults.standard.integer(forKey: "hydration_\(id)")
+                familyVM.waterIntake[id] = saved
+                hydrationLevel = Double(saved)
+            }
         }
         .padding(.horizontal)
     }
@@ -93,7 +97,10 @@ struct WaterTrackerCard: View {
                         showChange = false
                     }
                     let rounded = Int(hydrationLevel.rounded())
-                    familyVM.waterIntake[member.id ?? ""] = rounded
+                    if let id = member.id {
+                        familyVM.waterIntake[id] = rounded
+                        UserDefaults.standard.set(rounded, forKey: "hydration_\(id)") // ✅ persist locally
+                    }
                     hydrationLevel = Double(rounded)
                 }
             )
