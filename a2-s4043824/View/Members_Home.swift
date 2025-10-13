@@ -58,6 +58,25 @@ struct Members_Home: View {
             )
             .padding(.top)
             
+            let protein = member.dailyProtein(from: familyVM.todaysMeals)
+            let carbs = member.dailyCarbs(from: familyVM.todaysMeals)
+            let fat = member.dailyFat(from: familyVM.todaysMeals)
+            let totalCalories = Double(member.dailyCalories(from: familyVM.todaysMeals))
+
+            // Avoid divide-by-zero
+            let proteinRatio = totalCalories > 0 ? (Double(protein) * 4) / totalCalories : 0
+            let carbsRatio   = totalCalories > 0 ? (Double(carbs) * 4) / totalCalories : 0
+            let fatRatio     = totalCalories > 0 ? (Double(fat) * 9) / totalCalories : 0
+            
+            MacroRingView(
+                protein: proteinRatio,
+                carbs: carbsRatio,
+                fat: fatRatio,
+                calories: Double(member.dailyCalories(from: familyVM.todaysMeals)),
+                goal: Double(member.calorieTarget)
+            )
+            .padding(.top, 12)
+            
             WaterTrackerCard(member: member)
                 .padding(.top)
             
