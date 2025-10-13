@@ -27,7 +27,7 @@ struct MacroCard: View {
                 withAnimation(.spring(response: 0.3, dampingFraction: 0.5)) {
                     isPressed = true
                 }
-                // 👇 Auto reset if user doesn't drag
+                // Auto reset if user doesn't drag
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
                     if dragOffset == 0 {
                         withAnimation(.spring()) { isPressed = false }

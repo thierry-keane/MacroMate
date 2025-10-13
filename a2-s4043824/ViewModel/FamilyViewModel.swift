@@ -174,7 +174,6 @@ class FamilyViewModel: ObservableObject { // adding members logic
         }
     }
     
-    @MainActor
     func addFoodToPlanner(for member: FamilyMember, mealType: MealType, date: Date, food: FoodItem, portion: Double) async {
         let db = Firestore.firestore()
         
