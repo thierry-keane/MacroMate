@@ -7,15 +7,24 @@
 import SwiftData
 import Foundation
 
+/// A local SwiftData model that represents a saved recipe.
+///
+/// Used to store recipes fetched from **TheMealDB API** so that
+/// users can access them offline without reloading from the internet.
 @Model
 class RecipeEntity{
+    /// unique meal id
     @Attribute(.unique) var idMeal: String
+    /// Meal name
     var strMeal: String?
+    /// Meal region
     var strArea: String?
     var strCategory: String?
     var strInstructions: String?
+    /// Recipe image url
     var strMealThumb: String?
     
+    /// Main constructor for ``RecipeEntity``
     init(idMeal: String, strMeal: String?, strArea: String?, strCategory: String?, strInstructions: String?, strMealThumb: String?) {
         self.idMeal = idMeal
         self.strMeal = strMeal

@@ -8,8 +8,16 @@
 import Foundation
 import SwiftData
 
-/// Food item object for each food
-@Model
+/// A local SwiftData model representing a food item in the app.
+///
+/// Each `FoodItem` stores macronutrient data (kcal, protein, fat, fibre, carbs)
+/// and an optional image URL. It is used by the meal planner and food search features.@Model
+/// ### Properties
+/// - ``id`` : unique id for each object
+/// - ``kcal``: Food calories
+/// - ``protein``: Food protein
+/// - ``carbs``
+/// - ``imageURL``
 final class FoodItem{
     @Attribute(.unique) var id: UUID
     var foodName: String
@@ -21,6 +29,7 @@ final class FoodItem{
     var carbs: Int = 0
     var imageURL: String?
     
+    /// ``FoodItem`` constructors
     init(foodName: String, kcal: Int, protein: Int, fat: Int, fibre: Int, carbs: Int, imageURL: String?) {
         self.id = UUID()
         self.foodName = foodName
@@ -34,6 +43,7 @@ final class FoodItem{
 }
 
 extension FoodItem {
+    /// helper to convert API results into a local ``FoodItem``.
     convenience init(from product: Product) {
         self.init(
             foodName: product.product_name ?? "Unknown",
