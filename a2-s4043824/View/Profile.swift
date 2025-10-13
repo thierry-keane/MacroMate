@@ -45,23 +45,13 @@ struct Profile : View {
             
             // profile menu
             VStack(alignment: .leading){
-                NavigationLink(destination: Text("Edit Profile Page (to be implemented)")
-                    .navigationTitle("Edit Profile")){
-                    Text("Edit Profile")
+                NavigationLink(destination: ResetPasswordView().environmentObject(authVM)) {
+                    Text("Reset Password")
                         .font(.system(size: 23))
                         .foregroundColor(.black)
                 }
                 .padding(4)
                 
-                Divider()
-                
-                NavigationLink(destination: Text("Notification Setting page (to be implemented)")
-                    .navigationTitle("Notification")){
-                    Text("Notification")
-                        .font(.system(size: 23))
-                        .foregroundColor(.black)
-                }
-                .padding(4)
                 
                 Divider()
                 

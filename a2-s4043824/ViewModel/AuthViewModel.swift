@@ -75,4 +75,18 @@ final class AuthViewModel : ObservableObject {
         }
     }
     
+    func resetPassword() async {
+        error = nil
+        guard !email.isEmpty else {
+            error = "Please enter your email address first."
+            return
+        }
+
+        do {
+            try await Auth.auth().sendPasswordReset(withEmail: email)
+            error = "Password reset email sent. Please check your inbox."
+        } catch {
+            self.error = error.localizedDescription
+        }
+    }
 }

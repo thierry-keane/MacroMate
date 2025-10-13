@@ -16,6 +16,7 @@ import SwiftUI
 struct LoginView: View {
     @EnvironmentObject var authVM: AuthViewModel
     
+    @State private var showResetPassword = false
     @State private var showSignUp = false
     
     var body: some View {
@@ -74,6 +75,16 @@ struct LoginView: View {
                         .cornerRadius(12)
                         .padding(.top, 10)
                         .padding(.horizontal, 20)
+                }
+                
+                Button("Forgot Password?") {
+                    showResetPassword.toggle()
+                }
+                .font(.subheadline)
+                .foregroundColor(.blue)
+                .padding(.top, 6)
+                .sheet(isPresented: $showResetPassword) {
+                    ResetPasswordView().environmentObject(authVM)
                 }
             }
             .padding(.horizontal, 18)
