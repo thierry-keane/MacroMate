@@ -7,35 +7,6 @@
 
 import SwiftUI
 
-struct MacroCard: View { // each card view
-    var name: String
-    var current: Int
-    var target: Int
-    var c: Color
-    
-    var body: some View {
-        VStack(alignment: .leading) {
-            Text(name)
-                .font(.headline)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            
-            Spacer()
-            
-            Text("\(current) / \(target)g")
-                .font(.system(size: 18, weight: .medium))
-                .frame(maxWidth: .infinity, alignment: .center)
-            
-            Spacer()
-        }
-        .padding()
-        .frame(maxWidth: .infinity)
-        .frame(minHeight: 120)
-        .background(c)
-        .cornerRadius(20)
-        .shadow(color: Color.black.opacity(0.2), radius: 3, x: 0, y: 1)
-    }
-}
-
 // MARK: - Main Members_Home
 /// Each ``FamilyMember``'s home page, displaying overall summary of calorie intake.
 ///  ### Overview
@@ -98,6 +69,12 @@ struct Members_Home: View {
     // MARK: - Weekly Section
     private var weeklySection: some View {
         VStack(spacing: 14) {
+            WeeklySummaryCard(
+                averageCalories: familyVM.weeklyCalories.reduce(0,+)/7,
+                bestDay: bestCalorieDay(),
+                totalMeals: familyVM.todaysMeals.count
+            )
+            
             WeeklyBarChart(
                 weeklyData: familyVM.weeklyCalories,
                 maxValue: Double(member.calorieTarget)
@@ -106,14 +83,15 @@ struct Members_Home: View {
             .padding(.top, 10)
 
             if let macros = weeklyMacros {
-                VStack(spacing: 20) {
-                    HStack(spacing: 16) {
-                       MacroCard(name: "Protein", current: macros.protein, target: member.proteinTarget * 7, c: .red)
-                       MacroCard(name: "Carbs", current: macros.carbs, target: member.carbsTarget * 7, c: .yellow)
+                VStack(spacing: 24) {
+                    HStack(spacing: 20) {
+                       MacroCard(name: "Protein", current: macros.protein, target: member.proteinTarget * 7, c: .red,iconName: "fish.fill")
+                       MacroCard(name: "Carbs", current: macros.carbs, target: member.carbsTarget * 7, c: .yellow, iconName: "fork.knife.circle.fill")
                     }
                     HStack(spacing: 16) {
-                       MacroCard(name: "Fat", current: macros.fat, target: member.fatTarget * 7, c: .orange)
-                       MacroCard(name: "Fibre", current: macros.fibre, target: member.fibreTarget * 7, c: .green)
+                       MacroCard(name: "Fat", current: macros.fat, target: member.fatTarget * 7, c: .orange,
+                                 iconName: "drop.fill")
+                       MacroCard(name: "Fibre", current: macros.fibre, target: member.fibreTarget * 7, c: .green, iconName: "carrot.fill")
                     }
                 }
                 .padding(.top, 10)
@@ -123,7 +101,46 @@ struct Members_Home: View {
         }
         .padding(.horizontal)
     }
-       
+    
+    struct MacroCard: View { // each card view
+        var name: String
+        var current: Int
+        var target: Int
+        var c: Color
+        var iconName:String
+        
+        var body: some View {
+            VStack(alignment: .leading) {
+                HStack{
+                    Image(systemName: iconName)
+                        .font(.title3)
+                        .foregroundColor(.white.opacity(0.9))
+                    Text(name)
+                        .font(.headline)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                
+                Spacer()
+                
+                ProgressView(value: Double(current), total: Double(target))
+                    .tint(.white)
+                    .scaleEffect(x: 1, y: 1.4, anchor: .center)
+                    .padding(.vertical, 4)
+                
+                Text("\(current) / \(target)g")
+                    .font(.system(size: 18, weight: .medium))
+                    .frame(maxWidth: .infinity, alignment: .center)
+                
+                Spacer()
+            }
+            .padding()
+            .frame(maxWidth: .infinity)
+            .frame(minHeight: 120)
+            .background(c)
+            .cornerRadius(20)
+            .shadow(color: Color.black.opacity(0.2), radius: 3, x: 0, y: 1)
+        }
+    }
     
     private func macroCards(for meals: [Meal]) -> some View {
         VStack(spacing: 20) {
@@ -132,13 +149,15 @@ struct Members_Home: View {
                     name: "Protein",
                     current: member.dailyProtein(from: meals),
                     target: member.proteinTarget,
-                    c: .red
+                    c: .red,
+                    iconName: "fish.fill"
                 )
                 MacroCard(
                     name: "Carbs",
                     current: member.dailyCarbs(from: meals),
                     target: member.carbsTarget,
-                    c: .yellow
+                    c: .yellow,
+                    iconName: "fork.knife.circle.fill"
                 )
             }
             HStack(spacing: 16) {
@@ -146,18 +165,58 @@ struct Members_Home: View {
                     name: "Fat",
                     current: member.dailyFat(from: meals),
                     target: member.fatTarget,
-                    c: .orange
+                    c: .orange,
+                    iconName: "drop.fill"
                 )
                 MacroCard(
                     name: "Fibre",
                     current: member.dailyFibre(from: meals),
                     target: member.fibreTarget,
-                    c: .green
+                    c: .green,
+                    iconName: "carrot.fill"
                 )
             }
         }
         .padding()
     }
+    
+    struct WeeklySummaryCard: View {
+        let averageCalories: Int
+        let bestDay: String
+        let totalMeals: Int
+
+        var body: some View {
+            HStack {
+                SummaryItem(title: "Avg Cal", value: "\(averageCalories)")
+                SummaryItem(title: "Best Day", value: bestDay)
+                SummaryItem(title: "Meals", value: "\(totalMeals)")
+            }
+            .padding()
+            .background(Color(.systemGray6))
+            .cornerRadius(12)
+        }
+    }
+
+    private struct SummaryItem: View {
+        let title: String
+        let value: String
+        var body: some View {
+            VStack {
+                Text(title).font(.caption).foregroundColor(.secondary)
+                Text(value).font(.headline)
+            }
+            .frame(maxWidth: .infinity)
+        }
+    }
+    
+    private func bestCalorieDay() -> String {
+        let days = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"]
+        if let maxIndex = familyVM.weeklyCalories.firstIndex(of: familyVM.weeklyCalories.max() ?? 0) {
+            return days[maxIndex]
+        }
+        return "-"
+    }
+
     
     // MARK: - Logic delegation
     private func loadData() async {
