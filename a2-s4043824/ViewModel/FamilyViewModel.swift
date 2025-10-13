@@ -521,6 +521,11 @@ class FamilyViewModel: ObservableObject { // adding members logic
                waterIntake[id] = 10
            }
        }
+    
+    func decrementWater(for member: FamilyMember) {
+        guard let id = member.id else { return }
+        waterIntake[id, default: 0] = max(0, (waterIntake[id] ?? 0) - 1)
+    }
 
     
     // MARK: - Hydration daily reset
