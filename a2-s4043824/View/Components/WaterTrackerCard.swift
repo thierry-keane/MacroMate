@@ -7,18 +7,22 @@
 
 import SwiftUI
 
-/// Lets user track daily water intake.
-/// Long press + drag horizontally to adjust.
+/// A visual and interactive card that lets users **track daily water intake**.
+///
+/// - Displays progress (0–10 cups)
+/// - Supports **long press + drag gesture** to adjust water intake interactively
+/// - Syncs with ``FamilyViewModel`` and saves progress
 struct WaterTrackerCard: View {
     @EnvironmentObject var familyVM: FamilyViewModel
     var member: FamilyMember
     
-    @State private var isPressed = false
-    @State private var dragOffset: CGFloat = 0
-    @State private var hydrationLevel: Double = 0
-    @State private var showChange = false
-    @State private var changeText = ""
+    @State private var isPressed = false          // Toggles when user long-presses the card
+    @State private var dragOffset: CGFloat = 0    // Tracks drag movement for animation
+    @State private var hydrationLevel: Double = 0 // Current number of cups (0–10)
+    @State private var showChange = false         // Controls feedback label visibility
+    @State private var changeText = ""            // Displays temporary text when changing
     
+    // Gets the saved hydration value for this member
     private var currentLevel: Double {
         Double(familyVM.waterIntake[member.id ?? ""] ?? 0)
     }
@@ -70,6 +74,7 @@ struct WaterTrackerCard: View {
         .onAppear {
             familyVM.resetHydrationIfNeeded()
             if let id = member.id {
+                // Load saved hydration data from UserDefaults
                 let saved = UserDefaults.standard.integer(forKey: "hydration_\(id)")
                 familyVM.waterIntake[id] = saved
                 hydrationLevel = Double(saved)
@@ -78,15 +83,16 @@ struct WaterTrackerCard: View {
         .padding(.horizontal)
     }
     
-    // MARK: Custom gesture
+    /// A combo gesture: Long press to activate then drag horizontally to increase/decrease water level.
     private var customGesture: some Gesture {
         LongPressGesture(minimumDuration: 0.35)
             .onEnded { _ in
-                UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                UIImpactFeedbackGenerator(style: .medium).impactOccurred() // vibration
                 withAnimation(.spring()) { isPressed = true }
             }
             .sequenced(before: DragGesture()
                 .onChanged { value in
+                    // Convert horizontal drag distance into hydration adjustment (scaled to 0–10 cups)
                     let change = value.translation.width / 300.0
                     hydrationLevel = min(max(0, currentLevel + change * 10), 10)
                 }
@@ -96,6 +102,7 @@ struct WaterTrackerCard: View {
                         dragOffset = 0
                         showChange = false
                     }
+                    // Save final value after dragging ends
                     let rounded = Int(hydrationLevel.rounded())
                     if let id = member.id {
                         familyVM.waterIntake[id] = rounded
@@ -107,6 +114,7 @@ struct WaterTrackerCard: View {
     }
     
     // Text feedback
+    /// Returns a motivational message based on hydration level
     private var feedbackText: String {
         switch hydrationLevel {
         case 0: return "Start hydrating!"

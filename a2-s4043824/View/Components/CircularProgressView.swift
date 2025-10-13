@@ -7,10 +7,12 @@
 
 import SwiftUI
 
-/// Circular progress bar with smooth animation and percentage text
+/// Circular progress bar with smooth animation and percentage text of calories
 struct CircularProgressView: View {
+    /// the progres ratio
     var progress: Double
-    @State private var animatedProgress: Double = 0
+
+    @State private var animatedProgress: Double = 0 //internal state for animation purposes
     
     /// Clamp progress between 0 and 1 to avoid out-of-bounds warnings
     private var safeProgress: Double {
@@ -42,6 +44,7 @@ struct CircularProgressView: View {
         }
         .frame(width: 110, height: 110)
         .onAppear {
+            // reset ring when view appears
             animatedProgress = 0
             withAnimation(.easeOut(duration: 1.0)) {
                 animatedProgress = safeProgress

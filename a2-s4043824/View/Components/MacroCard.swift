@@ -8,21 +8,31 @@
 import SwiftUI
 
 /// Displays a macro nutrient card with interactive "peek" gesture.
-/// Gesture: Long press → Drag up to reveal extra info.
+/// Gesture: Long press then Drag up to reveal extra info.
 struct MacroCard: View {
+    ///macro name
     var name: String
+    ///intake amount
     var current: Int
+    ///target amount
     var target: Int
+    ////color
     var c: Color
+    ///icon
     var iconName: String
 
+    ///Local state for animation
     @State private var isPressed = false
+    ///Local state for animation
     @State private var dragOffset: CGFloat = 0
 
-    // MARK: - Combined Gesture (Long press → Drag)
+    // MARK: - Combined Gesture (long press + drag)
+    /// A custom gesture that lets the user hold the card, then drag upward
+    /// to temporarily reveal extra info like “Top Sources”
     var gesture: some Gesture {
         LongPressGesture(minimumDuration: 0.3)
             .onEnded { _ in
+                //small vibration on end
                 UIImpactFeedbackGenerator(style: .medium).impactOccurred()
                 withAnimation(.spring(response: 0.3, dampingFraction: 0.5)) {
                     isPressed = true
@@ -36,9 +46,11 @@ struct MacroCard: View {
             }
             .sequenced(before: DragGesture(minimumDistance: 10)
                 .onChanged { value in
+                    // Limit drag
                     dragOffset = min(80, max(0, value.translation.height * -1))
                 }
                 .onEnded { _ in
+                    // reset animation & offset when done
                     withAnimation(.spring()) {
                         isPressed = false
                         dragOffset = 0
@@ -49,7 +61,7 @@ struct MacroCard: View {
 
     var body: some View {
         ZStack(alignment: .top) {
-            // MARK: - Main Card
+            // Main Card
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
                     Image(systemName: iconName)
@@ -59,7 +71,9 @@ struct MacroCard: View {
                         .font(.headline)
                         .foregroundColor(.white)
                 }
-
+                
+                
+                // cirlce prog
                 ProgressView(value: Double(current), total: Double(target))
                     .tint(.white)
                     .scaleEffect(x: 1, y: 1.4)
@@ -83,7 +97,7 @@ struct MacroCard: View {
             .offset(y: -dragOffset / 3)
             .animation(.spring(response: 0.3, dampingFraction: 0.7), value: isPressed)
 
-            // MARK: - Peek Overlay (appears when dragged up)
+            // Peek Overlay (appears when dragged up)
             if dragOffset > 30 {
                 VStack(spacing: 6) {
                     Text("Top Sources")

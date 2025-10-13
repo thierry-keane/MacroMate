@@ -18,6 +18,7 @@ import SwiftData
 /// - ``protein``: Food protein
 /// - ``carbs``
 /// - ``imageURL``
+@Model
 final class FoodItem{
     @Attribute(.unique) var id: UUID
     var foodName: String

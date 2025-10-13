@@ -7,6 +7,9 @@
 
 import SwiftUI
 
+
+/// Reuseable search bar with ``placeholder`` & it's action (``onSearch``)
+/// used in ``Members_Food``, 
 struct SearchBar: View {
     var placeholder: String
     @Binding var text: String
@@ -23,7 +26,7 @@ struct SearchBar: View {
                 .onChange(of: text) { newValue in
                     searchTask?.cancel()
                     searchTask = Task {
-                        try? await Task.sleep(nanoseconds: 500_000_000)
+                        try? await Task.sleep(nanoseconds: 500_000_000) // wait for user to finish type
                         guard !Task.isCancelled else { return }
                         await onSearch(newValue)
                     }

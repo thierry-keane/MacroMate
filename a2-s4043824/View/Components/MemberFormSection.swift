@@ -7,6 +7,9 @@
 
 import SwiftUI
 
+/// A reusable form section for adding or editing a family member’s personal details.
+/// Includes text fields, pickers, and date selectors for user input.
+/// used in  ``EditMember``
 struct MemberFormSection: View {
     @Binding var firstName: String
     @Binding var lastName: String
@@ -64,6 +67,7 @@ struct MemberFormSection: View {
         }
     }
 
+    /// Creates a labeled text field for name or other string input.
     private func labeledTextField(title: String, text: Binding<String>) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(title)
@@ -75,6 +79,7 @@ struct MemberFormSection: View {
         }
     }
 
+    /// Creates a labeled unit field for name or other string input.
     private func labeledUnitField(title: String, text: Binding<String>, unit: String) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(title)

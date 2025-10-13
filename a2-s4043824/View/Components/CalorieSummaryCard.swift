@@ -12,17 +12,20 @@ struct CalorieSummaryCard: View {
     var member: FamilyMember
     var todaysMeals: [Meal]
     
+    /// Calculates the user's calorie progress (0–1) for the circular chart.
     private var calorieProgress: Double {
         let consumed = Double(member.dailyCalories(from: todaysMeals))
         let target = Double(member.calorieTarget)
-        return min(max(consumed / target, 0), 1) // ✅ Clamp between 0–1
+        return min(max(consumed / target, 0), 1) // Clamp between 0–1
     }
     
     var body: some View {
         HStack(spacing: 20) {
+            // circular progress
             CircularProgressView(progress: calorieProgress)
             
             VStack(alignment: .leading, spacing: 6) {
+                // calorie count
                 Text("\(Int(Double(member.dailyCalories(from: todaysMeals)))) / \(member.calorieTarget)")
                     .font(.title2)
                 Text("Calories")

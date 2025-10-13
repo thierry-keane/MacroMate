@@ -7,15 +7,20 @@
 
 import SwiftUI
 
+/// A row that represent single ``FoodItem`` displaying it's Image, name and it's calories and protein
 struct FoodRow: View {
+    ///the food item
     var food: FoodItem
+    /// shows or not delete button
     var showDelete: Bool = false
+    /// action when delete
     var onDelete: (() -> Void)? = nil
     
     var body: some View {
         HStack {
             // Food image or placeholder
             if let urlString = food.imageURL, let url = URL(string: urlString) {
+                // load image async
                 AsyncImage(url: url) { phase in
                     switch phase {
                     case .empty:

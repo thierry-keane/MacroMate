@@ -7,6 +7,8 @@
 
 import SwiftUI
 
+/// Displays one meal section (like Breakfast, Lunch, Dinner) for a member’s daily planner ``Members_Planner``.
+/// Shows foods inside that meal and allows adding or deleting foods.
 struct MealSection: View {
     var type: MealType
     var member: FamilyMember
@@ -25,6 +27,7 @@ struct MealSection: View {
                     .font(.title2)
                     .bold()
                 Spacer()
+                // total calories in each meal
                 Text("\(meal?.totalCalories ?? 0) kcal")
                     .font(.subheadline)
                     .foregroundColor(.gray)

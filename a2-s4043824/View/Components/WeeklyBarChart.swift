@@ -7,11 +7,16 @@
 
 import SwiftUI
 
-/// Displays calories per day (Mon–Sun) with animated bars.
+/// A simple animated bar chart showing daily calorie totals (Mon–Sun).
+///
+/// Each bar represents a day of the week, with the **current day highlighted** in blue.
+/// Used in the member dashboard to visualise weekly calorie trends.
 struct WeeklyBarChart: View {
     var weeklyData: [Int]
     var maxValue: Double
     private let dayLabels = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+    
+    // Stores the current animated heights for each bar (smooth transitions)
     @State private var animatedValues: [Double] = []  // use Double for smoother scaling
     
     var body: some View {
@@ -73,9 +78,10 @@ struct WeeklyBarChart: View {
         }
     }
     
+    /// Returns the index (0–6) for the current weekday (used to highlight today’s bar)
     private var todayIndex: Int {
         let weekday = Calendar.current.component(.weekday, from: Date()) // Sun = 1
-        return (weekday + 5) % 7
+        return (weekday + 5) % 7 // Adjust so Monday starts at index 0
     }
 }
 

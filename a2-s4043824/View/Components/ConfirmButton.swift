@@ -7,6 +7,7 @@
 
 import SwiftUI
 
+/// ``EditMember`` confirmation button either update or add member.
 struct ConfirmButton: View {
     var isEditMode: Bool
     var action: () -> Void

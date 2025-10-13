@@ -22,15 +22,16 @@ import SwiftUI
 /// )
 /// ```
 ///
-/// - Author: Thierry Keane
-/// - Since: iPSE Assignment 2
 struct MacroRingView: View {
-    var protein: Double
+    
+    // ratio for each macros
+    var protein: Double // protein ratio
     var carbs: Double
     var fat: Double
     var calories: Double
     var goal: Double
 
+    // Controls the animation trigger
     @State private var animate = false
 
     var body: some View {
@@ -74,6 +75,7 @@ struct MacroRingView: View {
         }
         .frame(width: 180, height: 180)
         .onAppear {
+            //animate when appear
             withAnimation(.easeOut(duration: 1.2)) {
                 animate = true
             }

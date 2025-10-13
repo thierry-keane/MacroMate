@@ -7,6 +7,8 @@
 
 import SwiftUI
 
+/// Reuseable tab selector, to navigate between tabs.
+/// used in ``Members_Home`` & ``Members_Food``
 struct TabSelector: View {
     var tabs: [String]
     @Binding var selectedTab: String
