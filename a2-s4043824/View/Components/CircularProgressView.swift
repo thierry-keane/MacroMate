@@ -7,22 +7,39 @@
 
 import SwiftUI
 
-/// Circular progress bar with percentage text inside
+/// Circular progress bar with smooth animation and percentage text
 struct CircularProgressView: View {
     var progress: Double
+    @State private var animatedProgress: Double = 0
     
     var body: some View {
         ZStack {
+            // Background ring
             Circle()
                 .stroke(Color.gray.opacity(0.2), lineWidth: 12)
+            
+            // Animated progress ring
             Circle()
-                .trim(from: 0, to: progress)
+                .trim(from: 0, to: animatedProgress)
                 .stroke(Color.blue, style: StrokeStyle(lineWidth: 12, lineCap: .round))
                 .rotationEffect(.degrees(-90))
-            Text("\(Int(progress * 100))%")
+                .animation(.easeOut(duration: 1.0), value: animatedProgress)
+            
+            // Text label
+            Text("\(Int(animatedProgress * 100))%")
                 .font(.title2)
                 .bold()
         }
         .frame(width: 110, height: 110)
+        .onAppear {
+            animatedProgress = 0
+            withAnimation(.easeOut(duration: 1.0)) {
+                animatedProgress = progress
+            }
+        }
     }
+}
+
+#Preview {
+    CircularProgressView(progress: 0.75)
 }
