@@ -9,8 +9,8 @@ import FirebaseFirestore
 
 /// A family member tracked in the app.
 ///
-/// Each ``FamilyMember`` is stored in Firestore under the ``familyMembers`` collection.
-/// Firestore automatically assigns the document ``id`` via ``@DocumentID``.
+/// Each ``FamilyMember`` is stored in Firestore under the familyMembers collection.
+/// Firestore automatically assigns the document ``id`` via @DocumentID.
 ///
 /// ### Properties
 /// - ``accountId``: The user ID (from Firebase Auth) that owns this member.

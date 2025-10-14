@@ -47,7 +47,7 @@ class RecipeService {
     ///
     /// - Parameters:
     ///   - recipes: The recipes to save.
-    ///   - context: The SwiftData ``ModelContext`` used for persistence.
+    ///   - context: The SwiftData ModelContext used for persistence.
     func saveRecipesToSwiftData(_ recipes: [Recipe], context: ModelContext) {
         do {
             try context.delete(model: RecipeEntity.self) // clear old

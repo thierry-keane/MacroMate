@@ -9,7 +9,7 @@ import SwiftUI
 import UIKit
 
 /// Lets the user pick or take a photo using the camera or photo library.
-/// This view is a bridge between SwiftUI and UIKit’s ``UIImagePickerController``.
+/// This view is a bridge between SwiftUI and UIKit’s UIImagePickerController.
 /// It’s used when the user wants to upload or select a profile picture.
 struct ImagePicker: UIViewControllerRepresentable {
     typealias UIViewControllerType = UIImagePickerController

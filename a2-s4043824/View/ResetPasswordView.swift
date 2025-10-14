@@ -13,7 +13,7 @@ import SwiftUI
 ///
 /// ### Usage
 /// Appears from the login page when the user taps **"Forgot Password?"**.
-/// The screen calls ``authVM.resetPassword()`` async to send a reset email.
+/// The screen calls authVM.resetPassword() async to send a reset email.
 struct ResetPasswordView: View {
     @EnvironmentObject var authVM: AuthViewModel
     @Environment(\.dismiss) private var dismiss

@@ -12,6 +12,7 @@
 		866BEE522E9DA7E900C8C31D /* ResetPasswordView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 866BEE512E9DA7E400C8C31D /* ResetPasswordView.swift */; };
 		866BEE542E9E49A100C8C31D /* MembersDailyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 866BEE532E9E499100C8C31D /* MembersDailyView.swift */; };
 		866BEE562E9E49BE00C8C31D /* MembersWeeklyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 866BEE552E9E49B800C8C31D /* MembersWeeklyView.swift */; };
+		866BEEC72E9E738100C8C31D /* MacroMate.docc in Sources */ = {isa = PBXBuildFile; fileRef = 866BEEC62E9E738100C8C31D /* MacroMate.docc */; };
 		8678843A2E85A63500862709 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 867884392E85A63500862709 /* GoogleService-Info.plist */; };
 		8678843D2E85A97B00862709 /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = 8678843C2E85A97B00862709 /* FirebaseAuth */; };
 		8678843F2E85A97B00862709 /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = 8678843E2E85A97B00862709 /* FirebaseCore */; };
@@ -98,6 +99,7 @@
 		866BEE512E9DA7E400C8C31D /* ResetPasswordView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResetPasswordView.swift; sourceTree = "<group>"; };
 		866BEE532E9E499100C8C31D /* MembersDailyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MembersDailyView.swift; sourceTree = "<group>"; };
 		866BEE552E9E49B800C8C31D /* MembersWeeklyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MembersWeeklyView.swift; sourceTree = "<group>"; };
+		866BEEC62E9E738100C8C31D /* MacroMate.docc */ = {isa = PBXFileReference; lastKnownFileType = folder.documentationcatalog; path = MacroMate.docc; sourceTree = "<group>"; };
 		867884392E85A63500862709 /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		867884562E85AE3900862709 /* AuthViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthViewModel.swift; sourceTree = "<group>"; };
 		867884592E85BE8C00862709 /* SignUpView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignUpView.swift; sourceTree = "<group>"; };
@@ -292,6 +294,7 @@
 				8695D0542E855C2000A4B825 /* a2_s4043824App.swift */,
 				8695D0552E855C2000A4B825 /* Assets.xcassets */,
 				867884392E85A63500862709 /* GoogleService-Info.plist */,
+				866BEEC62E9E738100C8C31D /* MacroMate.docc */,
 			);
 			path = "a2-s4043824";
 			sourceTree = "<group>";
@@ -486,6 +489,7 @@
 				86101C1A2E9117CA001F3A03 /* FoodViewModel.swift in Sources */,
 				86C9BF782E886AA20029BF21 /* MealListView.swift in Sources */,
 				8695D0642E855C2000A4B825 /* a2_s4043824App.swift in Sources */,
+				866BEEC72E9E738100C8C31D /* MacroMate.docc in Sources */,
 				8678845A2E85BE9100862709 /* SignUpView.swift in Sources */,
 				86C713ED2E96C5C500F41934 /* MembersPlannerHeader.swift in Sources */,
 				8695D0652E855C2000A4B825 /* FoodItem.swift in Sources */,
