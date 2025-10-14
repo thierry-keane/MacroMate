@@ -30,10 +30,12 @@ struct ResetPasswordView: View {
                 Task { await authVM.resetPassword() }
             }
             .buttonStyle(.borderedProminent)
+            .padding()
             
-            Button("Back to Login") {
+            Button("Back") {
                 dismiss()
             }
+            .padding()
         }
         .padding()
     }
