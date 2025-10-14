@@ -8,11 +8,16 @@
 import SwiftUI
 import SwiftData
 
+/// Displays a searchable list of available foods.
+/// - Pulls data from both the local SwiftData store and the OpenFoodFacts API.
+/// - Can operate in two modes:
+///   1. **Normal navigation mode:** opens food details on tap.
+///   2. **Selection mode:** returns selected food to parent view (e.g., planner).
 struct FoodListView: View {
     @Environment(\.modelContext) private var context
     @EnvironmentObject var viewModel: FoodViewModel
 
-    // Query saved foods from SwiftData
+    /// Query saved foods from SwiftData
     @Query(sort: \FoodItem.foodName) private var savedFoods: [FoodItem]
 
     var searchText: String
@@ -32,10 +37,10 @@ struct FoodListView: View {
             } else if let error = viewModel.errorMessage {
                 Text("Error: \(error)")
                     .foregroundColor(.red)
-            } else {
+            } else { // all food list
                 let displayedFoods = viewModel.foods.isEmpty ? savedFoods : viewModel.foods
 
-                if displayedFoods.isEmpty {
+                if displayedFoods.isEmpty { // if empty show no food with preload button
                     VStack(spacing: 16) {
                         Spacer()
                         VStack(spacing: 10) {
@@ -52,7 +57,7 @@ struct FoodListView: View {
                         }
                         Spacer()
                     }
-                } else {
+                } else { // show food
                     ForEach(displayedFoods.filter {
                         searchText.isEmpty ? true :
                         $0.foodName.localizedCaseInsensitiveContains(searchText)

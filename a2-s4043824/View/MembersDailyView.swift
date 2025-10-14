@@ -8,6 +8,11 @@
 import SwiftUI
 
 /// Displays all daily information for a member (calories, macros, hydration).
+/// ### Overview
+/// - display daily calorie intake ring chart ``CalorieSummaryCard``
+/// - macro intake ring chatr ``MacroRingView``
+/// - water tracker via ``WaterTrackerCard``
+/// - macro summary ``MacroCard``
 struct MembersDailyView: View {
     var member: FamilyMember
     @EnvironmentObject var familyVM: FamilyViewModel

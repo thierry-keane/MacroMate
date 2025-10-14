@@ -7,13 +7,17 @@
 
 import SwiftUI
 
-/// View page that displays each food details
+/// A detailed view showing nutritional information for a single ``FoodItem``.
+/// - Displays the food’s image, name, and key macros (calories, protein, fat, carbs, fibre).
+/// - Used across the app for both search results and meal details.
+/// - Supports back navigation using a custom toolbar button.
 struct Food_Details: View {
     let food: FoodItem
     @Environment(\.dismiss) var dismiss
     
     var body: some View {
         HStack{
+            // image load asyncly
             if let urlString = food.imageURL, let url = URL(string: urlString) {
                 AsyncImage(url: url) { phase in
                     switch phase {
@@ -35,7 +39,7 @@ struct Food_Details: View {
                 }
                 .frame(width: 50, height: 50)
                 .clipShape(Circle())
-            } else {
+            } else { //if no image or eror
                 Circle()
                     .fill(Color.purple.opacity(0.2))
                     .frame(width: 50, height: 50)

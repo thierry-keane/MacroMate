@@ -7,6 +7,10 @@
 
 import SwiftUI
 
+/// Displays a list of saved meals for a given member.
+/// - Supports two modes:
+///   1. **Normal mode:** view and delete meals.
+///   2. **Selection mode:** tap to select a meal (for adding to planner).
 struct MealListView: View {
     @EnvironmentObject var familyVM: FamilyViewModel
     @Binding var member: FamilyMember
@@ -80,12 +84,13 @@ struct MealListView: View {
             }
         }
         .onAppear{
-            Task.detached{
+            Task.detached{ // refresh whenever apperar
                 await familyVM.refreshMeals(for: member.id ?? "")
             }
         }
     }
     
+    /// Filters meals by search text (case-insensitive).
     private var filteredMeals: [Meal] {
         meals.filter {
             searchText.isEmpty ? true :

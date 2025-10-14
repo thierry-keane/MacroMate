@@ -25,7 +25,7 @@ struct SignUpView: View{
     @State private var showSuccess: Bool = false
     
     var body: some View{
-        VStack(spacing: 20){
+        VStack(spacing: 20){ // logo
             (
                 Text("Macro")
                     .font(.system(size: 36, weight: .bold))
@@ -43,6 +43,7 @@ struct SignUpView: View{
                     .foregroundColor(.black)
                     .padding()
                 
+                // form fields
                 TextField("Email", text: $authVM.email)
                     .padding()
                     .background(Color.white)
@@ -70,7 +71,7 @@ struct SignUpView: View{
                     .padding(.horizontal, 20)
                     .shadow(radius: 2)
                 
-                if let error = authVM.error{
+                if let error = authVM.error{ //if error
                     Text(error)
                         .foregroundColor(.red)
                         .font(.subheadline)
@@ -105,7 +106,7 @@ struct SignUpView: View{
                         .padding(.horizontal, 20)
                 }
                 
-                .alert("Success", isPresented: $showSuccess){
+                .alert("Success", isPresented: $showSuccess){ // confirmation button
                     Button("OK"){ dismiss() }
                 } message: {
                     Text("Your account has been created successfully!")
@@ -118,7 +119,7 @@ struct SignUpView: View{
             HStack{
                 Text("Already have an account?")
                     .foregroundColor(.gray)
-                Button("Sign In"){
+                Button("Sign In"){ //  go to login view
                     dismiss()
                 }
                 .foregroundColor(.blue)

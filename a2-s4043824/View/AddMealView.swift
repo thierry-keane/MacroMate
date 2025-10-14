@@ -9,6 +9,9 @@ import SwiftUI
 import SwiftData
 import FirebaseFirestore
 
+/// A screen for creating a custom meal made up of multiple foods.
+/// - Allows selecting foods, adjusting their portion, and saving the meal.
+/// - Interacts with `FamilyViewModel` to store meals in Firebase.
 struct AddMealView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
@@ -57,7 +60,7 @@ struct AddMealView: View {
                 .padding(.horizontal)
 
             // Selected foods list
-            if selectedFoods.isEmpty {
+            if selectedFoods.isEmpty { // if no foods
                 VStack(spacing: 12) {
                     Text("No foods added yet.")
                         .foregroundColor(.gray)
@@ -67,7 +70,7 @@ struct AddMealView: View {
                     .buttonStyle(.borderedProminent)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-            } else {
+            } else { //show foods
                 ScrollView {
                     ForEach(selectedFoods) { food in
                         VStack(alignment: .leading, spacing: 8) {

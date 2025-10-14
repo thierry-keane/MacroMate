@@ -7,6 +7,10 @@
 import SwiftUI
 import SwiftData
 
+
+/// A screen that lets the user add foods or saved meals to their daily planner.
+/// - Shows two tabs: **Food** (single item) and **Meal** (pre-saved template)
+/// - Uses both ``FoodViewModel`` and ``FamilyViewModel`` for data handling.
 struct AddFoodToPlannerView: View{
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
@@ -17,6 +21,7 @@ struct AddFoodToPlannerView: View{
     var mealType: MealType
     var date: Date
     
+    // query food from swift data
     @Query(sort: \FoodItem.foodName) private var foods: [FoodItem]
     @State private var selectedFood: FoodItem? = nil
     @State private var portion: Double = 100.0
@@ -27,6 +32,8 @@ struct AddFoodToPlannerView: View{
     
     var body: some View{
         VStack(alignment: .leading, spacing: 16){
+            
+            // header 'x' button and title
             HStack(spacing: 15){
                 Button(action: {
                     dismiss()

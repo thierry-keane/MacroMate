@@ -7,13 +7,21 @@
 
 import SwiftUI
 
+/// A horizontal date selector for the **Meal Planner** screen.
+///
+/// ### Overview
+/// - Displays 22 days (7 past to 14 future days) in a horizontal scroll.
+/// - Highlights the currently selected day in blue.
+/// - Updates the planner when a new date is tapped.
+///
+/// Used inside ``Members_Planner`` to let users switch between days.
 struct MembersPlannerHeader: View {
     var days: [Date]
     @Binding var selectedDateIndex: Int
 
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 16) {
+            HStack(spacing: 16) { // horizontal date selector
                 ForEach(days.indices, id: \.self) { index in
                     let date = days[index]
                     VStack(spacing: 0) {
@@ -39,9 +47,13 @@ struct MembersPlannerHeader: View {
         .padding(.horizontal)
     }
 
+    /// Returns abbreviated weekday (e.g., "Mon", "Tue").
     private func shortWeekday(for date: Date) -> String {
         let f = DateFormatter(); f.dateFormat = "E"; return f.string(from: date)
     }
+    
+    
+    /// Returns numeric day of the month.
     private func dayNumber(for date: Date) -> String {
         let f = DateFormatter(); f.dateFormat = "d"; return f.string(from: date)
     }

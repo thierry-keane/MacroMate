@@ -7,7 +7,11 @@
 
 import SwiftUI
 
-/// Landing page after user open the app, shows app logo for 2.5 seconds
+
+/// The landing (splash) screen shown when the app launches.
+/// - Displays the app name and tagline for 2.5 seconds before navigating.
+/// - If the user is authenticated, it transitions to ``FamilyPage``.
+/// - Otherwise, it shows the ``LoginView``.
 struct LandingView: View {
     @State private var isActive = false
     @EnvironmentObject var authVM: AuthViewModel
@@ -16,7 +20,8 @@ struct LandingView: View {
     
     var body: some View {
         if isActive {
-            if authVM.isAuthenticated {
+
+            if authVM.isAuthenticated { //show family page if authenti
                 FamilyPage()
                     .environmentObject(familyVM)
                     .environmentObject(foodVM)
@@ -26,7 +31,6 @@ struct LandingView: View {
         } else {
             VStack {
                 Spacer()
-                
                 (
                     Text("Macro")
                         .font(.system(size: 42, weight: .bold))

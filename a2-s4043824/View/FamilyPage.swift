@@ -9,11 +9,11 @@ import SwiftUI
 
 /// Landing page after login / signing up, Displaying lists of family members.
 /// - Displays a scrollable list of family members.
-/// - Each member row links to their details in `MainTabView`.
+/// - Each member row links to their details in ``MainTabView``.
 /// - Provides an "Edit" button for updating member information.
 /// - Shows a health tip at the bottom of the page.
 /// - Includes a button to add a new family member.
-/// - Depends on: `FamilyViewModel`, `MainTabView`, `EditMember`
+/// - Depends on: ``FamilyViewModel``, ``MainTabView``, ``EditMember``
 struct FamilyPage: View {
     @EnvironmentObject var familyVM: FamilyViewModel
     @EnvironmentObject var foodVM: FoodViewModel
@@ -59,7 +59,7 @@ struct FamilyPage: View {
                 
                 Spacer()
                 
-                // MARK: - Randomised Health Tip
+                // randomised health tip
                 TipCard(currentTip: $currentTip)
                     .padding(.horizontal)
                     .padding(.bottom, 20)
@@ -67,7 +67,7 @@ struct FamilyPage: View {
                         currentTip = HealthTip.all.randomElement()!
                     }
                 
-                // MARK: - Add Member Button
+                // add member button
                 Button {
                     isAddingMember = true
                 } label: {
@@ -196,7 +196,7 @@ struct TipCard: View {
     }
 }
 
-// MARK: - Health Tip Model
+// Health Tip Model
 struct HealthTip {
     let icon: String
     let title: String
@@ -210,7 +210,6 @@ struct HealthTip {
     ]
 }
 
-// MARK: - Preview
 #Preview {
     FamilyPage()
         .environmentObject(FamilyViewModel())

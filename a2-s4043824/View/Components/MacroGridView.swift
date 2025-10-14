@@ -8,6 +8,7 @@
 import SwiftUI
 
 /// Displays a 2x2 grid of MacroCards, reusable across daily and weekly views.
+/// calls ``MacroCard``
 struct MacroGridView: View {
     var member: FamilyMember
     var meals: [Meal] = []

@@ -7,10 +7,17 @@
 
 import SwiftUI
 
-/// Members planner page, main page for each members to log food.
-/// ###Overview
-/// - Date Selector
-/// - Add meal button
+
+/// The **Meal Planner** page for each `FamilyMember`.
+///
+/// ### Overview
+/// - Displays a **date selector** (past 7 to future 14 days) in ``MembersPlannerHeader``
+/// - Lists all daily **meal sections** (Breakfast, Lunch & Dinner) in ``MealSection``
+/// - Allows adding foods to each meal via a sheet
+///
+/// This view integrates with:
+/// - ``FamilyViewModel`` : to fetch and update meal data
+/// - ``FoodViewModel`` : for food selection and search
 struct Members_Planner: View {
     @EnvironmentObject private var familyVM: FamilyViewModel
     @EnvironmentObject private var foodVM: FoodViewModel
@@ -75,14 +82,16 @@ struct Members_Planner: View {
             }
         }
         .task { await loadMealsForSelectedDate() }
-        .onChange(of: selectedDateIndex) { _ in
+        .onChange(of: selectedDateIndex) {
             Task { await loadMealsForSelectedDate() }
         }
         .padding(.top, -25)
     }
     
     // MARK: - Data
+    
     @MainActor
+    /// Loads all meals for the selected date using ``FamilyViewModel``.
     func loadMealsForSelectedDate() async {
         guard let memberId = member.id else { return }
         let selectedDate = days[selectedDateIndex]

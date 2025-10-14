@@ -8,6 +8,9 @@
 import SwiftUI
 import SwiftData
 
+/// Displays a grid of recipe cards.
+/// - Loads recipes from ``RecipeViewModel`` and stores them in SwiftData.
+/// - Supports search filtering by name, area, or category.
 struct RecipeListView: View {
     @Environment(\.modelContext) private var context
     @StateObject private var recipeVM = RecipeViewModel()
@@ -18,6 +21,7 @@ struct RecipeListView: View {
     var body: some View {
         VStack {
             if recipeVM.isLoading {
+                //loading and errors
                 ProgressView("Loading recipes...")
                     .frame(maxWidth: .infinity, alignment: .center)
                     .padding()
@@ -45,12 +49,13 @@ struct RecipeListView: View {
             }
         }
         .task {
-            if recipes.isEmpty {
+            if recipes.isEmpty { // if empty load recipe
                 await recipeVM.loadRecipes(context: context)
             }
         }
     }
     
+    ///search filtered recipes
     private var filteredRecipes: [RecipeEntity] {
         recipes.filter { recipe in
             searchText.isEmpty ||

@@ -8,12 +8,16 @@
 import SwiftUI
 import SwiftData
 
+/// A  view that allows the user to select a food item from the local database.
+/// - Used by ``AddMealView`` to pick foods when building a custom meal.
+/// - Supports simple text-based filtering and returns the selected food via a closure.
 struct FoodSelectionView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
     @EnvironmentObject private var viewModel: FoodViewModel
-
+    /// Query all saved foods from SwiftData, sorted alphabetically
     @Query(sort: \FoodItem.foodName) private var savedFoods: [FoodItem]
+    /// Callback when a food is chosen
     var onSelect: (FoodItem) -> Void
 
     @State private var searchText = ""
@@ -31,6 +35,7 @@ struct FoodSelectionView: View {
                         $0.foodName.localizedCaseInsensitiveContains(searchText)
                     }) { food in
                         Button(action: {
+                            //return selected food
                             onSelect(food)
                             dismiss()
                         }) {

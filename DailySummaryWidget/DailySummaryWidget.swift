@@ -8,7 +8,6 @@
 import WidgetKit
 import SwiftUI
 
-// MARK: - Daily Summary Widget
 /// A widget that displays the user's **daily calorie and hydration summary**.
 /// It provides a quick overview of progress towards the user's daily health goals.
 ///
@@ -31,7 +30,6 @@ struct DailySummaryWidget: Widget {
     }
 }
 
-// MARK: - Entry
 /// Represents the data snapshot shown in the widget.
 ///
 /// Each entry contains calorie progress, hydration level, and the date it was created.
@@ -43,7 +41,6 @@ struct DailySummaryEntry: TimelineEntry {
     let hydration: Int
 }
 
-// MARK: - Provider
 /// Supplies the timeline data for the widget.
 /// For now, this provider generates static sample data, but it can later
 /// fetch real-time user data from shared storage or Firebase.
@@ -69,7 +66,6 @@ struct DailySummaryProvider: TimelineProvider {
     }
 }
 
-// MARK: - View
 /// The main widget view showing calorie and hydration progress.
 struct DailySummaryWidgetEntryView: View {
     var entry: DailySummaryProvider.Entry

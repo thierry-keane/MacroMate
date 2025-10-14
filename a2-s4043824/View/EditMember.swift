@@ -7,10 +7,11 @@
 
 import SwiftUI
 
-///
-/// View page that displays adding/editing a member.
-/// Calls `updateMember` and `addMember` from `FamilyViewModel` to either add or update a member.
-///
+
+/// A form view that allows users to **add or edit a family member’s profile**.
+/// - Uses ``FamilyViewModel`` for CRUD operations.
+/// - Dynamically switches between *Add Mode* and *Edit Mode* based on ``isEditMode``.
+/// - Displays validation errors and supports image upload through ``MemberPhotoSection``.
 struct EditMember: View {
     @EnvironmentObject var familyVM: FamilyViewModel
     @EnvironmentObject var authVM: AuthViewModel
@@ -24,14 +25,16 @@ struct EditMember: View {
     @State private var birthDate = Date()
     @State private var gender: Gender = .Male
     @State private var selectedImage: UIImage? = nil
-
+    
+    /// Determines if the form edits an existing member
     var isEditMode: Bool = false
+    /// Pre-filled member data (only used when editing)
     var existingMember: FamilyMember?
-
-    // MARK: - Init
+    
     init(isEditMode: Bool = false, existingMember: FamilyMember? = nil) {
         self.isEditMode = isEditMode
         self.existingMember = existingMember
+        // pre fill the form
         if let member = existingMember {
             _firstName = State(initialValue: member.firstName)
             _lastName = State(initialValue: member.lastName)
@@ -81,7 +84,7 @@ struct EditMember: View {
                         .foregroundColor(.black)
                 }
             }
-            if isEditMode, let member = existingMember {
+            if isEditMode, let member = existingMember { // delete button
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button(role: .destructive) {
                         Task {
@@ -98,7 +101,9 @@ struct EditMember: View {
         }
     }
 
-    // MARK: - Save Logic
+    
+    /// Handles both add and edit actions.
+    /// Validates inputs, updates Firestore, and uploads profile image if provided.
     @MainActor
     private func saveMember() async {
         

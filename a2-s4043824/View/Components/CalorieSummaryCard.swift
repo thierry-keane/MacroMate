@@ -8,6 +8,7 @@
 import SwiftUI
 
 /// Displays daily calorie progress with circular chart
+/// have ``CalorieSummaryCard`` in it
 struct CalorieSummaryCard: View {
     var member: FamilyMember
     var todaysMeals: [Meal]

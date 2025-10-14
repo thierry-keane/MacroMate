@@ -19,6 +19,7 @@ struct RecipeDetailsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 AsyncImage(url: URL(string: recipe.strMealThumb ?? "")){ phase in
+                    //load image async
                     switch phase{
                     case .empty:
                         Color.gray.opacity(0.3) // placeholder

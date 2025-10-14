@@ -9,14 +9,20 @@ import Foundation
 import FirebaseAuth
 
 
-/// View Model to handle login, sign in and sign out
-/// Used in ``SignUpView``, ``LoginView``, & ``Profile``
+/// ViewModel responsible for handling **user authentication** logic using Firebase.
+///
+/// ### Overview
+/// - Supports **sign up**, **sign in**, **sign out**, and **password reset**.
+/// - Keeps authentication state in sync with Firebase using an `AuthStateDidChangeListener`.
+/// - Used in ``LoginView``, ``SignUpView``, and ``ResetPasswordView``.
+///
+/// > Some methods and the overall structure are adapted from **lecture materials**
 @MainActor
 final class AuthViewModel : ObservableObject {
     @Published var email: String = ""
     @Published var password: String = ""
-    @Published var error: String?
-    @Published var isAuthenticated: Bool = Auth.auth().currentUser != nil
+    @Published var error: String? // error message
+    @Published var isAuthenticated: Bool = Auth.auth().currentUser != nil //tracks login state
     
     var userId: String? {
         Auth.auth().currentUser?.uid
@@ -36,7 +42,7 @@ final class AuthViewModel : ObservableObject {
         }
     }
     
-    /// Handles sign up request
+    /// Handles sign up request with fire base authentication
     func signUp() async {
         error = nil
         guard !email.isEmpty, !password.isEmpty else {
@@ -51,7 +57,7 @@ final class AuthViewModel : ObservableObject {
         }
     }
     
-    /// Handles sign in request
+    /// Handles sign in request with firebase authentication
     func signIn() async {
         error = nil
         guard !email.isEmpty, !password.isEmpty else{
@@ -66,7 +72,7 @@ final class AuthViewModel : ObservableObject {
         }
     }
     
-    /// Handles sign out request
+    /// Handles sign out request with firebase authentication
     func signOut() async {
         do {
             try Auth.auth().signOut()
@@ -75,6 +81,8 @@ final class AuthViewModel : ObservableObject {
         }
     }
     
+    
+    /// Reset user password with firebase
     func resetPassword() async {
         error = nil
         guard !email.isEmpty else {

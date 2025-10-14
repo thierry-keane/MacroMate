@@ -13,9 +13,15 @@ import SwiftData
 /// - Search bar to search foods, meals, & recipe
 /// - Navigation bar to switch between foods, meals and recipe
 /// - add food and add meal button
+/// ### Tabs
+/// - **Food** : Search or preload items from API / database.
+/// - **Recipe** : Browse preloaded recipe cards.
+/// - **Meal** : View or add custom user meals.
 struct Members_Food: View {
     @State private var selectedTab = "Food"
     @State private var searchText = ""
+    
+    // search bar
     @State private var searchTask: Task<Void, Never>? = nil
     @EnvironmentObject var familyVM: FamilyViewModel
     @Binding var member: FamilyMember
@@ -91,9 +97,9 @@ struct Members_Food: View {
     }
 }
 
-// MARK: - Subcomponents that stay in Members_Food
+///extension contains add meal button
 extension Members_Food {
-    
+    ///buttton to add another new meal calls ``AddMealView``
     private var addMealButton: some View {
         NavigationLink(destination:
             AddMealView(member: $member)

@@ -23,7 +23,9 @@ class AppDelegate: NSObject, UIApplicationDelegate {
 
 
 /// Main App
-/// familyVM ``FamilyViewModel`` is passed to handle logic
+/// - familyVM ``FamilyViewModel`` is passed to handle logic
+/// - authVM ``AuthViewModel`` is passed to handle authentication
+/// - foodVM ``FoodViewModel`` is passed to handle food query
 @main
 struct a2_s4043824App: App {
     @StateObject var familyVM = FamilyViewModel()

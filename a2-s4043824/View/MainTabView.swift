@@ -8,7 +8,11 @@ import SwiftUI
 
 
 /// Handles tab view for each ``FamilyMember``
-/// Contains 5 tabs; ``Members_Home``, ``Members_Planner``,  ``Members_Food`` & ``Profile``
+/// ### Contains 4 tabs:
+///- ``Members_Home``
+///- ``Members_Planner``
+///- ``Members_Food``
+///- ``Profile``
 struct MainTabView: View {
     @Environment(\.dismiss) var dismiss
     @EnvironmentObject var familyVM: FamilyViewModel

@@ -7,7 +7,10 @@
 
 import SwiftUI
 
-/// Each meals detailed view page
+
+/// Displays detailed nutritional information for a specific ``Meal``.
+/// - Shows total calories and macros.
+/// - Lists all foods included in the meal with simple visual styling.
 struct MealDetailsView: View {
     var meal: Meal
     @Binding var member: FamilyMember   // To allow adding into planner later

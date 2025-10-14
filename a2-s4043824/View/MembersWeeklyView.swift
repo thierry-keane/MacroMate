@@ -7,14 +7,19 @@
 
 import SwiftUI
 
-/// Displays the weekly overview — average calories, best day, and macro totals.
+/// Displays all weekly information for a member (calories & macros).
+/// ### Overview
+/// - display weekly calorie intake  ``WeeklyBarChart``
+/// - macro summary ``MacroCard``
 struct MembersWeeklyView: View {
     var member: FamilyMember
     @EnvironmentObject var familyVM: FamilyViewModel
+    /// weekly macros
     @Binding var weeklyMacros: (protein: Int, carbs: Int, fat: Int, fibre: Int)?
     
     var body: some View {
         VStack(spacing: 14) {
+            
             WeeklySummaryCard(
                 averageCalories: familyVM.weeklyCalories.reduce(0,+) / 7,
                 bestDay: bestCalorieDay(),

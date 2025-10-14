@@ -23,12 +23,12 @@ struct SearchBar: View {
                 .foregroundColor(.gray)
             TextField(placeholder, text: $text)
                 .textFieldStyle(PlainTextFieldStyle())
-                .onChange(of: text) { newValue in
+                .onChange(of: text) {
                     searchTask?.cancel()
                     searchTask = Task {
                         try? await Task.sleep(nanoseconds: 500_000_000) // wait for user to finish type
                         guard !Task.isCancelled else { return }
-                        await onSearch(newValue)
+                        await onSearch(text)
                     }
                 }
         }

@@ -10,8 +10,7 @@ import SwiftUI
 /// Account's profile page
 /// ### Overview
 /// - Account emails
-/// - Edit profile
-/// - Notification
+/// - Change Password via ``ResetPasswordView``
 /// - Logout button
 struct Profile : View {
     
